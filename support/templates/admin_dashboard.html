@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import case_table, icon %}
+{% block title %}Admin overview{% endblock %}
+
+{% macro hbars(chart, title, name) %}
+{# Horizontal bar chart drawn as SVG on the server. Hover shows a native tooltip. #}
+<svg class="chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="{{ name }}-t">
+  <title id="{{ name }}-t">{{ title }}: {% for it in chart['items'] %}{{ it.label }} {{ it.count }}{{ ', ' if not loop.last }}{% endfor %}</title>
+  {% for it in chart['items'] %}
+  <g class="mark">
+    <title>{{ it.label }}: {{ it.count }} case{{ '' if it.count == 1 else 's' }}</title>
+    <rect class="hit" x="0" y="{{ it.hit_y }}" width="{{ chart.width }}" height="{{ chart.row_h }}"/>
+    <text class="axis-text" x="{{ chart.label_w - 12 }}" y="{{ it.text_y }}" text-anchor="end">{{ it.label }}</text>
+    <line class="track" x1="{{ chart.label_w }}" x2="{{ chart.label_w }}" y1="{{ it.hit_y }}" y2="{{ (it.hit_y|float) + chart.row_h }}"/>
+    {% if it.path %}<path class="bar-fill" d="{{ it.path }}"/>{% endif %}
+    <text class="value-text" x="{{ it.value_x if it.path else chart.label_w + 6 }}" y="{{ it.text_y }}">{{ it.count }}</text>
+  </g>
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <div class="eyebrow">Administrator workspace</div>
+    <h1>Service overview</h1>
+    <p>Workload, trends and security at a glance. All figures are counts: case content stays private to students and officers.</p>
+  </div>
+  <a class="btn" href="{{ url_for('views.admin_user_new') }}">{{ icon('plus') }}New user</a>
+</section>
+
+<div class="stats">
+  <a class="tile" href="{{ url_for('views.admin_cases') }}"><span class="tile-ico">{{ icon('folder') }}</span><div><div class="num">{{ kpis.total }}</div><div class="lbl">Total cases</div><div class="sub">{{ kpis.new_7d }} new in the last 7 days</div></div></a>
+  <a class="tile in-progress" href="{{ url_for('views.admin_cases') }}"><span class="tile-ico">{{ icon('clock') }}</span><div><div class="num">{{ kpis.open }}</div><div class="lbl">Open cases</div><div class="sub">Not yet closed</div></div></a>
+  <a class="tile {{ 'alert' if kpis.unassigned else 'closed' }}" href="{{ url_for('views.admin_cases', status='unassigned') }}"><span class="tile-ico">{{ icon('alert') }}</span><div><div class="num">{{ kpis.unassigned }}</div><div class="lbl">Unassigned</div><div class="sub">{{ 'Need an officer' if kpis.unassigned else 'Queue is clear' }}</div></div></a>
+  <a class="tile closed" href="{{ url_for('views.admin_cases', status='Closed') }}"><span class="tile-ico">{{ icon('check') }}</span><div><div class="num">{{ kpis.closed }}</div><div class="lbl">Resolved</div><div class="sub">Closed cases</div></div></a>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-title"><h2>New requests, last 14 days</h2><span class="muted small">{{ trend.total }} in total</span></div>
+    <svg class="chart" viewBox="0 0 {{ trend.width }} {{ trend.height }}" role="img" aria-labelledby="trend-t">
+      <title id="trend-t">New requests per day, last 14 days: {% for b in trend.bars %}{{ b.label }} {{ b.count }}{{ ', ' if not loop.last }}{% endfor %}</title>
+      {% for gl in trend.grid %}
+      <line class="{{ 'baseline' if loop.first else 'grid-line' }}" x1="{{ trend.left }}" x2="{{ trend.right }}" y1="{{ gl.y }}" y2="{{ gl.y }}"/>
+      <text class="axis-text" x="{{ trend.left - 8 }}" y="{{ (gl.y|float) + 4 }}" text-anchor="end">{{ gl.value }}</text>
+      {% endfor %}
+      {% for b in trend.bars %}
+      <g class="mark">
+        <title>{{ b.label }}: {{ b.count }} new request{{ '' if b.count == 1 else 's' }}</title>
+        <rect class="hit" x="{{ b.hit_x }}" y="{{ trend.top }}" width="{{ b.hit_w }}" height="{{ trend.plot_h }}"/>
+        {% if b.path %}<path class="bar-fill" d="{{ b.path }}"/>{% endif %}
+        {% if b.show_value %}<text class="value-text" x="{{ b.cx }}" y="{{ b.label_y }}" text-anchor="middle">{{ b.count }}</text>{% endif %}
+        {% if b.show_tick %}<text class="axis-text" x="{{ b.cx }}" y="{{ trend.tick_y }}" text-anchor="middle">{{ b.label }}</text>{% endif %}
+      </g>
+      {% endfor %}
+    </svg>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h2>Security</h2><span class="muted small">Live from the audit log</span></div>
+    {% if security.chain_ok %}
+    <div class="chain ok">{{ icon('shield') }}<span>Audit log intact<small>{{ security.chain_rows }} entries verified, no tampering</small></span></div>
+    {% else %}
+    <div class="chain bad">{{ icon('alert') }}<span>Integrity check FAILED<small>Open the audit log and investigate</small></span></div>
+    {% endif %}
+    <ul class="sec-list">
+      <li><span>Failed sign-ins (24 h)</span><b class="{{ 'warn' if security.failed_24h }}">{{ security.failed_24h }}</b></li>
+      <li><span>Accounts locked now</span><b class="{{ 'warn' if security.locked_now }}">{{ security.locked_now }}</b></li>
+      <li><span>Access denied (7 days)</span><b class="{{ 'warn' if security.denied_7d }}">{{ security.denied_7d }}</b></li>
+      <li><span>Uploads rejected (7 days)</span><b class="{{ 'warn' if security.uploads_rejected_7d }}">{{ security.uploads_rejected_7d }}</b></li>
+    </ul>
+    <a class="btn small secondary" href="{{ url_for('views.admin_audit') }}">Open audit log</a>
+  </div>
+</div>
+
+<div class="dash-grid three">
+  <div class="card">
+    <div class="card-title"><h2>Cases by status</h2></div>
+    {{ hbars(status_chart, 'Cases by status', 'status') }}
+  </div>
+  <div class="card">
+    <div class="card-title"><h2>Cases by category</h2></div>
+    {{ hbars(category_chart, 'Cases by category', 'category') }}
+  </div>
+  <div class="card flush">
+    <div class="card-head"><h2>Officer workload</h2><span class="muted small">{{ kpis.officers }} active officer{{ '' if kpis.officers == 1 else 's' }}</span></div>
+    {% if workload %}
+    <table class="compact">
+      <thead><tr><th>Officer</th><th class="num-col">Active</th><th class="num-col">Waiting</th><th class="num-col">Closed</th></tr></thead>
+      <tbody>
+      {% for w in workload %}
+        <tr><td>{{ w['full_name'] }}</td><td class="num-col"><b>{{ w['active'] or 0 }}</b></td><td class="num-col">{{ w['waiting'] or 0 }}</td><td class="num-col">{{ w['closed'] or 0 }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><b>No active officers</b><span>Create an officer account first.</span></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card flush">
+  <div class="card-head"><h2>Waiting for an officer</h2><a class="btn small secondary" href="{{ url_for('views.admin_cases', status='unassigned') }}">View all</a></div>
+  {{ case_table(unassigned, show_student=True, show_officer=True, show_subject=False) }}
+</div>
+{% endblock %}

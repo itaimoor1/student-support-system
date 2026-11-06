@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import case_table %}
+{% block title %}All cases{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>All cases</h1><p>Reference, category, status and dates only. Subjects and case content are private to the student and their officer. Open a case to assign an officer.</p></div></div>
+<div id="results" aria-live="polite">
+<div class="card flush">
+  <div class="card-head">
+    <h2>{% if q %}Results for "{{ q }}" · {% endif %}{{ cases|length }} case{{ '' if cases|length == 1 else 's' }}</h2>
+    <div class="chips">
+      <a class="chip {% if not active_status %}active{% endif %}" href="{{ url_for('views.admin_cases') }}">All</a>
+      <a class="chip {% if active_status == 'unassigned' %}active{% endif %}" href="{{ url_for('views.admin_cases', status='unassigned') }}">Unassigned</a>
+      {% for s in statuses %}
+      <a class="chip {% if active_status == s %}active{% endif %}" href="{{ url_for('views.admin_cases', status=s) }}">{{ s }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {{ case_table(cases, show_student=True, show_officer=True, show_subject=False) }}
+</div>
+</div>
+{% endblock %}

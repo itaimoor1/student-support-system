@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import case_table, icon %}
+{% block title %}My requests{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <div class="eyebrow">Student workspace</div>
+    <h1>My support requests</h1>
+    <p>Track your requests and talk to your support officer. Only you and your assigned officer can see your case.</p>
+  </div>
+  <a class="btn" href="{{ url_for('views.new_case') }}">{{ icon('plus') }}Submit a support request</a>
+</section>
+
+<div class="stats">
+  {% set ico = {'New': 'sparkle', 'In Progress': 'clock', 'Awaiting Student': 'chat', 'Closed': 'check'} %}
+  {% for s in STATUSES %}
+  <div class="tile {{ s|slug }}"><span class="tile-ico">{{ icon(ico[s]) }}</span><div><div class="num">{{ counts[s] }}</div><div class="lbl">{{ s }}</div></div></div>
+  {% endfor %}
+</div>
+
+{% if counts['Awaiting Student'] %}
+<div class="callout">{{ icon('chat') }}<div><b>Your officer is waiting for you</b><span>{{ counts['Awaiting Student'] }} request{{ '' if counts['Awaiting Student'] == 1 else 's' }} need{{ 's' if counts['Awaiting Student'] == 1 }} a reply from you. Open it and send a message.</span></div></div>
+{% endif %}
+
+<div id="results" aria-live="polite">
+<div class="card flush">
+  <div class="card-head">
+    <h2>{% if q %}Results for "{{ q }}"{% else %}All my requests{% endif %}</h2>
+    {% if q %}<a class="btn small secondary" href="{{ url_for('views.student_dashboard') }}">Clear search</a>{% endif %}
+  </div>
+  {{ case_table(cases, show_officer=True) }}
+</div>
+</div>
+{% endblock %}

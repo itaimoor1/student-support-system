@@ -1,0 +1,13 @@
+# Never commit secrets, databases or uploaded student files
+instance/
+*.db
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Local notes, not part of the submission
+test.txt
+CLAUDE.md

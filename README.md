@@ -15,19 +15,27 @@ The Student Support Service currently handles sensitive requests (wellbeing, fin
 
 ## Quick start
 
+Use a virtual environment so project packages stay separate from the rest of your system.
+
 ```bash
-pip install -r requirements.txt     # installs Flask (+ pytest)
-python seed.py                      # creates demo users - PASSWORDS ARE PRINTED ONCE, copy them
-python app.py                       # open http://127.0.0.1:5000
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt    # installs Flask (+ pytest)
+python seed.py                     # creates demo users - PASSWORDS ARE PRINTED ONCE, copy them
+python app.py                      # open http://127.0.0.1:5000
 ```
 
-Run the tests:
+If `python3` is not available, try `python` instead (Windows often uses `py -m venv .venv`).
+
+Run the tests (with the venv still activated):
 
 ```bash
-python -m pytest -v                 # 84 tests, all should pass
+python -m pytest -v                # 84 tests, all should pass
 ```
 
 Start again from scratch: `python seed.py --reset`
+
+More detail (Codespaces, Windows, troubleshooting): `docs/STEP_BY_STEP_GUIDE.md`.
 
 ## Security features (and where to find them)
 
@@ -39,6 +47,7 @@ Start again from scratch: `python seed.py --reset`
 | Hash-chained, tamper-evident audit log | `support/audit.py` |
 | Parameterised SQL + CHECK constraints | `support/db.py` |
 | Dashboards, user management, audit page | `support/views.py` |
+| Admin overview charts | `support/stats.py` |
 | 84 automated tests | `tests/` |
 | Full report (requirements, STRIDE, ethics, risk) | `docs/Security_Report.docx` |
 
@@ -50,11 +59,11 @@ seed.py                 demo users and sample cases (random passwords)
 requirements.txt
 support/                the application package
   __init__.py           app factory + configuration
-  auth.py  cases.py  views.py  audit.py  security.py  db.py  constants.py
+  auth.py  cases.py  views.py  audit.py  security.py  db.py  constants.py  stats.py
   templates/            HTML pages (Jinja2, auto-escaped)
-  static/               style.css, favicon
+  static/               style.css, app.js, logo.svg, favicon.svg
 tests/                  pytest security + functional tests
-docs/                   report, trust-boundary diagram, guides
+docs/                   report, screenshots, trust-boundary diagram, guides
 ```
 
 ## Deployment notes (important for real use)
@@ -65,6 +74,8 @@ docs/                   report, trust-boundary diagram, guides
 4. Use full-disk encryption and encrypted backups for the `instance/` folder (database and evidence files).
 5. Periodically copy the newest audit-log hash to another system.
 
-## Suggested Git commit sequence
+## Further reading
 
-See `docs/STEP_BY_STEP_GUIDE_URDU.md`, section "GitHub par commits".
+- Step-by-step run guide: `docs/STEP_BY_STEP_GUIDE.md`
+- Viva talking points: `docs/VIVA_NOTES.md`
+- Security report: `docs/Security_Report.docx`

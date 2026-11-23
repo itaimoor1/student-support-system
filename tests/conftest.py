@@ -16,6 +16,15 @@ PASSWORD = "Correct-Horse-Battery-9"
 _HASH = generate_password_hash(PASSWORD)
 
 
+def pytest_collection_modifyitems(items):
+    """Label every test with its level. Tests marked unit or e2e keep their label;
+    all others go through the Flask request stack and the database, so they are
+    integration tests."""
+    for item in items:
+        if not any(item.get_closest_marker(m) for m in ("unit", "e2e")):
+            item.add_marker(pytest.mark.integration)
+
+
 @pytest.fixture()
 def app(tmp_path):
     app = create_app({

@@ -1,4 +1,6 @@
 """Audit trail tests (STRIDE: Repudiation, Tampering)."""
+import pytest
+
 from support import audit
 from support.db import get_db
 
@@ -88,6 +90,7 @@ def test_admin_audit_page_shows_tamper_warning(app, make_client, helpers):
     assert b"Tampering detected" in admin.get("/admin/audit").data
 
 
+@pytest.mark.unit
 def test_no_route_exists_to_edit_or_delete_audit_rows(app):
     rules = [r.rule for r in app.url_map.iter_rules() if "audit" in r.rule]
     assert rules == ["/admin/audit"]
@@ -137,6 +140,7 @@ def test_audit_page_number_out_of_range_is_clamped(app, make_client, helpers):
         assert "Showing 1 to 20 of 26" in c.get(f"/admin/audit?page={bad}").get_data(as_text=True)
 
 
+@pytest.mark.unit
 def test_page_window_shows_gaps():
     from support.views import _page_window
     assert _page_window(1, 1) == [1]

@@ -98,9 +98,7 @@ Do **not** rewrite or fake old commit dates or authors.
 1. Fill the title page with **your name, student ID and GitHub link**.
 2. Read the whole report and be ready to explain it in the viva.
 3. Appendix C (Figures 3 to 12) holds interface screenshots. Retake them if the UI changes again.
-4. Section 6 / Figure 2 shows the pytest run (**84 passed**). Re-run tests and replace the figure if the test suite changes.
-
-See `docs/VIVA_NOTES.md` for likely viva questions and short answers.
+4. Section 6 / Figure 2 shows the pytest run (**110 passed**). Re-run tests and replace the figure if the test suite changes.
 
 ---
 

@@ -78,5 +78,4 @@ docs/                   report, screenshots, trust-boundary diagram, guides
 ## Further reading
 
 - Step-by-step run guide: `docs/STEP_BY_STEP_GUIDE.md`
-- Viva talking points: `docs/VIVA_NOTES.md`
 - Security report: `docs/Security_Report.docx`

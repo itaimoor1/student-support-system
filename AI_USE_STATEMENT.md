@@ -31,7 +31,7 @@ Period of use: 4 November 2026 to 23 November 2026.
 - Created the GitHub repository and made the commits.
 - Checked the requirements against the assessment brief.
 - Edited the report in my own words.
-- Worked on the security report, the README, the step-by-step guide and the viva notes: reviewed the AI drafts, checked them against the brief, and edited them in my own words.
+- Worked on the security report, the README and the step-by-step guide: reviewed the AI drafts, checked them against the brief, and edited them in my own words.
 - Worked on the user interface (layout, logo, avatars, profile page): reviewed the design, chose the colour theme, and confirmed the logo is an original design, not an official university logo.
 - Compared the suggestions from different AI tools and chose which ones to apply.
 

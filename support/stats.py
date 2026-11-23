@@ -9,7 +9,7 @@ geometry attributes, and hover text uses the built-in SVG <title> tooltip.
 """
 from datetime import datetime, timedelta, timezone
 
-from .audit import verify_chain
+from .audit import last_verification
 from .constants import CATEGORIES, STATUSES
 from .db import get_db
 
@@ -139,7 +139,6 @@ def admin_overview():
         "WHERE u.role = 'officer' AND u.is_active = 1 "
         "GROUP BY u.id ORDER BY active DESC, u.full_name").fetchall()
 
-    chain_ok, chain_rows, _bad = verify_chain()
     security = {
         "failed_24h": _count("SELECT COUNT(*) FROM audit_log WHERE action IN "
                              "('LOGIN_FAILED','LOGIN_BLOCKED','ACCOUNT_LOCKED') AND ts >= ?",
@@ -150,8 +149,9 @@ def admin_overview():
                             "AND ts >= ?", (_since(days=7),)),
         "uploads_rejected_7d": _count("SELECT COUNT(*) FROM audit_log WHERE action = "
                                       "'UPLOAD_REJECTED' AND ts >= ?", (_since(days=7),)),
-        "chain_ok": chain_ok,
-        "chain_rows": chain_rows,
+        # Result of the last "Verify now" check; the full check is not run here
+        # because it reads the whole log and would slow down every visit.
+        "last_check": last_verification(),
     }
 
     return {

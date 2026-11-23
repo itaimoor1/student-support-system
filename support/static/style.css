@@ -386,3 +386,8 @@ a.pg:hover { background: #E4EEF9; border-color: #C8DBF0; color: var(--link); tex
 .pw-wrap.shown .pw-toggle .eye-open { display: none; }
 .pw-wrap.shown .pw-toggle .eye-shut { display: inline; }
 .pw-wrap.shown .pw-toggle { color: var(--accent); }
+
+/* Audit integrity: status message with the "Verify now" button beside it */
+.chain-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.chain-bar .chain { flex: 1 1 320px; margin-bottom: 0; }
+.chain.unknown { background: #eef2f8; color: var(--ink-2); }

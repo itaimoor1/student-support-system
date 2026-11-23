@@ -1,14 +1,17 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon %}
+{% from "_macros.html" import icon, pager, chain_status %}
 {% block title %}Audit log{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Audit log</h1><p>Append-only record of who did what. Read-only for everyone.</p></div></div>
 
-{% if chain_ok %}
-<div class="chain ok">{{ icon('shield') }}<span>Integrity verified<small>All {{ chain_rows }} entries link correctly. No entry has been changed or removed.</small></span></div>
-{% else %}
-<div class="chain bad">{{ icon('alert') }}<span>Tampering detected at entry #{{ bad_id }}<small>The log was modified after it was written. Investigate immediately.</small></span></div>
-{% endif %}
+<div class="chain-bar">
+  {{ chain_status(last_check) }}
+  {# Checking reads every entry, so it runs on request instead of on every page load. #}
+  <form method="post" action="{{ url_for('views.admin_audit_verify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">{{ icon('shield') }} Verify now</button>
+  </form>
+</div>
 
 {% macro page_url(n, size=per_page) %}{{ url_for('views.admin_audit', page=n, per_page=size) }}{% endmacro %}
 
@@ -42,29 +45,7 @@
     </tbody>
   </table>
   </div>
-  <nav class="pagination" aria-label="Audit log pages">
-    <span class="muted small">Showing {{ first_row }} to {{ last_row }} of {{ total }} (newest first)</span>
-    <div class="pages">
-      {% if page > 1 %}
-        <a class="pg" href="{{ page_url(1) }}" aria-label="First page">&laquo;</a>
-        <a class="pg" href="{{ page_url(page - 1) }}" aria-label="Previous page">&lsaquo; Newer</a>
-      {% else %}
-        <span class="pg off" aria-hidden="true">&laquo;</span>
-        <span class="pg off" aria-hidden="true">&lsaquo; Newer</span>
-      {% endif %}
-      {% for n in page_links %}
-        {% if n is none %}<span class="pg gap" aria-hidden="true">&hellip;</span>
-        {% elif n == page %}<span class="pg on" aria-current="page">{{ n }}</span>
-        {% else %}<a class="pg" href="{{ page_url(n) }}">{{ n }}</a>{% endif %}
-      {% endfor %}
-      {% if page < pages %}
-        <a class="pg" href="{{ page_url(page + 1) }}" aria-label="Next page">Older &rsaquo;</a>
-        <a class="pg" href="{{ page_url(pages) }}" aria-label="Last page">&raquo;</a>
-      {% else %}
-        <span class="pg off" aria-hidden="true">Older &rsaquo;</span>
-        <span class="pg off" aria-hidden="true">&raquo;</span>
-      {% endif %}
-    </div>
-  </nav>
+  {{ pager(page, pages, page_links, first_row, last_row, total, page_url, "Audit log pages",
+           prev_text="Newer", next_text="Older", order_note="newest first") }}
 </div>
 {% endblock %}

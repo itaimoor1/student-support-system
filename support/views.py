@@ -73,6 +73,7 @@ def nav_counts():
 
 
 AUDIT_PAGE_SIZES = (20, 50, 100)
+CASES_PER_PAGE = 25
 
 
 def _page_window(page, pages, around=2):
@@ -193,9 +194,21 @@ def admin_cases():
     elif status == "unassigned":
         sql += " AND c.assigned_officer_id IS NULL AND c.status != 'Closed'"
     where, extra, q = _search(request.args.get("q"), admin=True)
-    rows = get_db().execute(sql + where + " ORDER BY c.updated_at DESC", params + extra).fetchall()
-    return render_template("admin_cases.html", cases=rows, q=q, statuses=STATUSES,
-                           active_status=status if (status in STATUSES or status == "unassigned") else "")
+    db = get_db()
+    base, args = sql + where, params + extra
+    # Count first, then fetch one page only. Without paging, a large service
+    # would send every case to the browser at once (2.5 s for 50,000 cases).
+    total = db.execute(f"SELECT COUNT(*) FROM ({base})", args).fetchone()[0]
+    pages = max(1, -(-total // CASES_PER_PAGE))  # ceiling division
+    page = min(max(1, request.args.get("page", 1, type=int) or 1), pages)
+    rows = db.execute(base + " ORDER BY c.updated_at DESC, c.id DESC LIMIT ? OFFSET ?",
+                      args + [CASES_PER_PAGE, (page - 1) * CASES_PER_PAGE]).fetchall()
+    active = status if (status in STATUSES or status == "unassigned") else ""
+    return render_template(
+        "admin_cases.html", cases=rows, q=q, statuses=STATUSES, active_status=active,
+        total=total, page=page, pages=pages, page_links=_page_window(page, pages),
+        first_row=(page - 1) * CASES_PER_PAGE + 1 if total else 0,
+        last_row=min(page * CASES_PER_PAGE, total))
 
 
 @bp.route("/admin/users")
@@ -292,10 +305,27 @@ def admin_audit():
     page = min(max(1, page), pages)  # out-of-range or junk values land on a real page
     rows = db.execute("SELECT * FROM audit_log ORDER BY id DESC LIMIT ? OFFSET ?",
                       (per_page, (page - 1) * per_page)).fetchall()
-    ok, count, bad_id = audit.verify_chain()
     return render_template(
         "admin_audit.html", rows=rows, page=page, pages=pages, total=total, per_page=per_page,
         page_sizes=AUDIT_PAGE_SIZES, page_links=_page_window(page, pages),
         first_row=(page - 1) * per_page + 1 if total else 0,
         last_row=min(page * per_page, total),
-        chain_ok=ok, chain_rows=count, bad_id=bad_id)
+        last_check=audit.last_verification())
+
+
+@bp.route("/admin/audit/verify", methods=["POST"])
+@login_required
+@role_required("admin")
+def admin_audit_verify():
+    """Check the whole hash chain now ("Verify now" button).
+
+    POST only, so it needs a CSRF token like every other action. It never
+    changes existing rows: it only reads them and then appends one
+    AUDIT_VERIFIED row with the result.
+    """
+    ok, count, bad_id = audit.record_verification()
+    if ok:
+        flash(f"Integrity verified: all {count} entries link correctly.", "ok")
+    else:
+        flash(f"Tampering detected at entry #{bad_id}. Investigate immediately.", "error")
+    return redirect(url_for("views.admin_audit"))

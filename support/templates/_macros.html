@@ -61,3 +61,44 @@
 {%- endif %}
 </svg>
 {%- endmacro %}
+
+{# Page links shared by the audit log and the admin case list.
+   page_url is a macro passed in by the page, so each page keeps its own filters
+   (status, search text, rows per page) in the links. Plain links: works without JS. #}
+{% macro pager(page, pages, page_links, first_row, last_row, total, page_url, label, prev_text='Previous', next_text='Next', order_note='') %}
+  <nav class="pagination" aria-label="{{ label }}">
+    <span class="muted small">Showing {{ first_row }} to {{ last_row }} of {{ total }}{% if order_note %} ({{ order_note }}){% endif %}</span>
+    <div class="pages">
+      {% if page > 1 %}
+        <a class="pg" href="{{ page_url(1) }}" aria-label="First page">&laquo;</a>
+        <a class="pg" href="{{ page_url(page - 1) }}" aria-label="Previous page">&lsaquo; {{ prev_text }}</a>
+      {% else %}
+        <span class="pg off" aria-hidden="true">&laquo;</span>
+        <span class="pg off" aria-hidden="true">&lsaquo; {{ prev_text }}</span>
+      {% endif %}
+      {% for n in page_links %}
+        {% if n is none %}<span class="pg gap" aria-hidden="true">&hellip;</span>
+        {% elif n == page %}<span class="pg on" aria-current="page">{{ n }}</span>
+        {% else %}<a class="pg" href="{{ page_url(n) }}">{{ n }}</a>{% endif %}
+      {% endfor %}
+      {% if page < pages %}
+        <a class="pg" href="{{ page_url(page + 1) }}" aria-label="Next page">{{ next_text }} &rsaquo;</a>
+        <a class="pg" href="{{ page_url(pages) }}" aria-label="Last page">&raquo;</a>
+      {% else %}
+        <span class="pg off" aria-hidden="true">{{ next_text }} &rsaquo;</span>
+        <span class="pg off" aria-hidden="true">&raquo;</span>
+      {% endif %}
+    </div>
+  </nav>
+{% endmacro %}
+
+{# Result of the last "Verify now" check of the audit hash chain. #}
+{% macro chain_status(last_check) %}
+  {% if not last_check %}
+  <div class="chain unknown">{{ icon('shield') }}<span>Integrity not checked yet<small>Press "Verify now" on the audit log to check every entry.</small></span></div>
+  {% elif last_check.ok %}
+  <div class="chain ok">{{ icon('shield') }}<span>Last integrity check passed<small>{{ last_check.entries }} entries verified on {{ last_check.ts }} UTC by {{ last_check.by }}. Newer entries are checked next time.</small></span></div>
+  {% else %}
+  <div class="chain bad">{{ icon('alert') }}<span>Tampering detected at entry #{{ last_check.bad_id }}<small>Found on {{ last_check.ts }} UTC by {{ last_check.by }}. Investigate immediately.</small></span></div>
+  {% endif %}
+{% endmacro %}

@@ -82,20 +82,53 @@ def test_deleting_a_row_is_detected(app, make_client, helpers):
 def test_admin_audit_page_shows_tamper_warning(app, make_client, helpers):
     admin = make_client()
     helpers.login(admin, "admin1")
-    assert b"Integrity verified" in admin.get("/admin/audit").data
+    assert b"Integrity not checked yet" in admin.get("/admin/audit").data
+    r = helpers.post(admin, "/admin/audit/verify", follow_redirects=True)
+    assert b"Integrity verified" in r.data and b"Last integrity check passed" in r.data
     with app.app_context():
         db = get_db()
         db.execute("UPDATE audit_log SET action = 'NOTHING_TO_SEE' WHERE id = 1")
         db.commit()
-    assert b"Tampering detected" in admin.get("/admin/audit").data
+    r = helpers.post(admin, "/admin/audit/verify", follow_redirects=True)
+    assert b"Tampering detected at entry #1" in r.data
+    # The admin dashboard shows the result of the last check too.
+    assert b"Tampering detected at entry #1" in admin.get("/admin/").data
 
 
 @pytest.mark.unit
 def test_no_route_exists_to_edit_or_delete_audit_rows(app):
-    rules = [r.rule for r in app.url_map.iter_rules() if "audit" in r.rule]
-    assert rules == ["/admin/audit"]
-    methods = [r.methods for r in app.url_map.iter_rules() if r.rule == "/admin/audit"][0]
-    assert "POST" not in methods and "DELETE" not in methods
+    rules = sorted(r.rule for r in app.url_map.iter_rules() if "audit" in r.rule)
+    assert rules == ["/admin/audit", "/admin/audit/verify"]
+    methods = {r.rule: r.methods for r in app.url_map.iter_rules() if "audit" in r.rule}
+    assert "POST" not in methods["/admin/audit"]
+    # The verify route only reads the chain and appends its result (tested below).
+    assert not {"PUT", "PATCH", "DELETE"} & (methods["/admin/audit"] | methods["/admin/audit/verify"])
+
+
+def test_verify_now_is_logged_and_never_changes_old_rows(app, make_client, helpers):
+    admin = make_client()
+    helpers.login(admin, "admin1")
+    with app.app_context():
+        before = [tuple(r) for r in get_db().execute("SELECT * FROM audit_log ORDER BY id")]
+    helpers.post(admin, "/admin/audit/verify")
+    with app.app_context():
+        after = [tuple(r) for r in get_db().execute("SELECT * FROM audit_log ORDER BY id")]
+        last = audit.last_verification()
+    assert after[:len(before)] == before          # existing rows untouched
+    assert after[-1][4] == "AUDIT_VERIFIED"        # one new row with the result
+    assert last["ok"] and last["by"] == "admin1" and last["entries"] == len(before)
+
+
+def test_verify_now_is_admin_only_and_needs_csrf(app, make_client, helpers):
+    officer = make_client()
+    helpers.login(officer, "officer1")
+    assert helpers.post(officer, "/admin/audit/verify").status_code == 403
+    admin = make_client()
+    helpers.login(admin, "admin1")
+    assert admin.post("/admin/audit/verify").status_code == 400   # no CSRF token
+    assert admin.get("/admin/audit/verify").status_code == 405    # GET is not allowed
+    with app.app_context():
+        assert audit.last_verification() is None
 
 
 # ------------------------------------------------------- audit pagination ---
@@ -146,3 +179,23 @@ def test_page_window_shows_gaps():
     assert _page_window(1, 1) == [1]
     assert _page_window(1, 4) == [1, 2, 3, 4]
     assert _page_window(10, 20) == [1, None, 8, 9, 10, 11, 12, None, 20]
+
+
+def test_chain_stays_valid_under_concurrent_writes(app):
+    """Several requests logging at the same moment must not break the chain
+    (each row must link to the row written just before it)."""
+    import threading
+
+    def worker(n):
+        for i in range(40):
+            with app.test_request_context():
+                audit.log("TEST_EVENT", "case", i, f"thread {n}")
+
+    threads = [threading.Thread(target=worker, args=(n,)) for n in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    with app.app_context():
+        ok, count, bad = audit.verify_chain()
+    assert (ok, count, bad) == (True, 160, None)

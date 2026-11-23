@@ -17,7 +17,7 @@ def test_admin_dashboard_shows_stats_without_case_content(app, make_client, help
     page = r.get_data(as_text=True)
     for text in ("Total cases", "Open cases", "Unassigned", "Resolved",
                  "New requests, last 14 days", "Cases by status", "Cases by category",
-                 "Officer workload", "Audit log intact"):
+                 "Officer workload", "Integrity not checked yet"):
         assert text in page
     assert SECRET not in page and "PRIVATE-DESCRIPTION" not in page
 
@@ -90,3 +90,23 @@ def test_admin_status_filter(app, make_client, helpers):
     assert "1 case" in c.get("/admin/cases?status=unassigned").get_data(as_text=True)
     # Unknown values are ignored (whitelist), not passed to SQL.
     assert "2 cases" in c.get("/admin/cases?status=DROP TABLE").get_data(as_text=True)
+
+
+def test_admin_case_list_is_paginated(app, make_client, helpers):
+    from support.views import CASES_PER_PAGE
+    for i in range(CASES_PER_PAGE + 5):
+        helpers.make_case(app, status="Closed" if i % 2 else "New")
+    c = make_client()
+    helpers.login(c, "admin1")
+    page1 = c.get("/admin/cases").get_data(as_text=True)
+    assert f"{CASES_PER_PAGE + 5} cases" in page1
+    assert f"Showing 1 to {CASES_PER_PAGE} of {CASES_PER_PAGE + 5}" in page1
+    assert page1.count('<tr') - 1 == CASES_PER_PAGE        # header row + one page of cases
+    page2 = c.get("/admin/cases?page=2").get_data(as_text=True)
+    assert f"Showing {CASES_PER_PAGE + 1} to {CASES_PER_PAGE + 5}" in page2
+    # Junk or out-of-range page numbers land on a real page.
+    assert "Showing 1 to" in c.get("/admin/cases?page=abc").get_data(as_text=True)
+    assert f"Showing {CASES_PER_PAGE + 1} to" in c.get("/admin/cases?page=999").get_data(as_text=True)
+    # Page links keep the status filter.
+    closed = c.get("/admin/cases?status=Closed").get_data(as_text=True)
+    assert "15 cases" in closed and "Showing" not in closed   # one page only: no page links

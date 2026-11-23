@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import case_table, icon %}
+{% from "_macros.html" import case_table, icon, chain_status %}
 {% block title %}Admin overview{% endblock %}
 
 {% macro hbars(chart, title, name) %}
@@ -59,11 +59,7 @@
 
   <div class="card">
     <div class="card-title"><h2>Security</h2><span class="muted small">Live from the audit log</span></div>
-    {% if security.chain_ok %}
-    <div class="chain ok">{{ icon('shield') }}<span>Audit log intact<small>{{ security.chain_rows }} entries verified, no tampering</small></span></div>
-    {% else %}
-    <div class="chain bad">{{ icon('alert') }}<span>Integrity check FAILED<small>Open the audit log and investigate</small></span></div>
-    {% endif %}
+    {{ chain_status(security.last_check) }}
     <ul class="sec-list">
       <li><span>Failed sign-ins (24 h)</span><b class="{{ 'warn' if security.failed_24h }}">{{ security.failed_24h }}</b></li>
       <li><span>Accounts locked now</span><b class="{{ 'warn' if security.locked_now }}">{{ security.locked_now }}</b></li>

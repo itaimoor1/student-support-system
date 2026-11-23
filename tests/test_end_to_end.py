@@ -86,8 +86,9 @@ def test_support_case_full_lifecycle(app, make_client, helpers):
     assert "One more thing" not in page(officer, case_url)
 
     # 6. Every step was recorded and the audit chain is still intact.
-    audit_html = page(admin, "/admin/audit")
-    assert "Integrity verified" in audit_html
+    r = submit(admin, "/admin/audit", "/admin/audit/verify", follow_redirects=True)
+    assert "Integrity verified" in r.get_data(as_text=True)
+    audit_html = page(admin, "/admin/audit?per_page=100")
     with app.app_context():
         ok, _count, _bad = audit.verify_chain()
     assert ok

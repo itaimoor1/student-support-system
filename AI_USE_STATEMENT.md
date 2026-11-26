@@ -38,7 +38,7 @@ Period of use: 4 November 2026 to 26 November 2026.
 
 ## How I checked the AI output
 
-- Ran all 84 automated tests myself (84 passed, screenshot in report Figure 4).
+- Ran all 120 automated tests myself (120 passed, screenshot in report Figure 4).
 - Ran the application and tried each role (student, officer, administrator).
 - Took fresh interface screenshots after the UI theme update and checked them against Appendix C in the report.
 - Confirmed that admin users cannot see case subjects or case content, matching the least-privilege design.

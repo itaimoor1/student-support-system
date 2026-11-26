@@ -36,7 +36,15 @@ python -m pytest -m unit           # run one level only: unit, integration or e2
 
 Start again from scratch: `python seed.py --reset`
 
-More detail (Codespaces, Windows, troubleshooting): `docs/STEP_BY_STEP_GUIDE.md`.
+If something goes wrong:
+
+| Problem | Fix |
+|---------|-----|
+| `pip: command not found` | Use `python3 -m pip install -r requirements.txt` (with the venv activated) |
+| `python: command not found` | Use `python3` instead, or activate `.venv` first |
+| Port 5000 busy | Change `port=5000` to `5001` in `app.py` |
+| Cannot log in | Run `python seed.py --reset` and copy the new passwords |
+| Account locked after 5 wrong passwords | Wait 15 minutes or run `python seed.py --reset` |
 
 ## Security features (and where to find them)
 
@@ -85,6 +93,5 @@ The full step-by-step guide (Linux server with waitress and Nginx, or the option
 
 ## Further reading
 
-- Step-by-step run guide: `docs/STEP_BY_STEP_GUIDE.md`
 - Security report: `docs/Security_Report.docx`
 - Deployment guide: `docs/DEPLOYMENT.md`

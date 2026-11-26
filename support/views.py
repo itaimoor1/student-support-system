@@ -6,7 +6,7 @@ from flask import (
 )
 from werkzeug.security import generate_password_hash
 
-from . import audit, security, stats
+from . import audit, crypto, security, stats
 from .auth import login_required, role_required
 from .constants import CATEGORIES, STATUSES
 from .db import get_db, utcnow
@@ -147,7 +147,8 @@ def new_case():
         cur = db.execute(
             "INSERT INTO cases (student_user_id, category, subject, description, status, "
             "submitted_at, updated_at) VALUES (?,?,?,?, 'New', ?, ?)",
-            (g.user["id"], form["category"], form["subject"], form["description"], now, now))
+            (g.user["id"], form["category"], form["subject"],
+             crypto.encrypt_text(form["description"]), now, now))
         audit.log("CASE_CREATED", "case", cur.lastrowid, f"category={form['category']}")
         flash("Your request has been submitted. You can add evidence below.", "ok")
         return redirect(url_for("cases.detail", case_id=cur.lastrowid))

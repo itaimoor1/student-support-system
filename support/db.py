@@ -5,6 +5,14 @@ Security notes
   user input is never glued into SQL text. This is what stops SQL injection.
 - CHECK constraints repeat the business rules inside the database itself
   (defence in depth): even a coding mistake cannot store an invalid status.
+- Two separate database files:
+    support.db  case data (users, cases, messages, notes, evidence details)
+    audit.db    the audit trail only
+  The audit file holds no case content, so it can be backed up, kept for
+  longer and copied to a log server without exposing student data, and a
+  copy of the case database alone does not reveal who did what. Each
+  connection ATTACHes audit.db, so a business change and its audit entry are
+  still saved together in one atomic transaction across both files.
 """
 import sqlite3
 from datetime import datetime, timezone
@@ -92,9 +100,25 @@ CREATE TABLE IF NOT EXISTS evidence (
     uploaded_at   TEXT NOT NULL
 );
 
+-- Indexes on the columns used to find rows ("my cases", "cases assigned to me",
+-- "messages for this case"). Without them every page would read the whole
+-- table, which gets slower as the service grows.
+CREATE INDEX IF NOT EXISTS idx_cases_student  ON cases(student_user_id);
+CREATE INDEX IF NOT EXISTS idx_cases_officer  ON cases(assigned_officer_id);
+CREATE INDEX IF NOT EXISTS idx_messages_case  ON messages(case_id);
+CREATE INDEX IF NOT EXISTS idx_notes_case     ON staff_notes(case_id);
+CREATE INDEX IF NOT EXISTS idx_evidence_case  ON evidence(case_id);
+-- Admin "All cases" list is sorted by last update.
+CREATE INDEX IF NOT EXISTS idx_cases_updated  ON cases(updated_at);
+"""
+
+# The audit trail lives in its own database file, attached as "audit".
+# Queries can still say just "audit_log": SQLite finds it in the attached file
+# because the main database has no table of that name.
+AUDIT_SCHEMA = """
 -- Append-only audit trail. Each row stores a hash of the previous row, so
 -- editing or deleting an old row breaks the chain and is detectable.
-CREATE TABLE IF NOT EXISTS audit_log (
+CREATE TABLE IF NOT EXISTS audit.audit_log (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     ts             TEXT NOT NULL,
     actor_id       INTEGER,
@@ -108,19 +132,9 @@ CREATE TABLE IF NOT EXISTS audit_log (
     entry_hash     TEXT NOT NULL
 );
 
--- Indexes on the columns used to find rows ("my cases", "cases assigned to me",
--- "messages for this case"). Without them every page would read the whole
--- table, which gets slower as the service grows.
-CREATE INDEX IF NOT EXISTS idx_cases_student  ON cases(student_user_id);
-CREATE INDEX IF NOT EXISTS idx_cases_officer  ON cases(assigned_officer_id);
-CREATE INDEX IF NOT EXISTS idx_messages_case  ON messages(case_id);
-CREATE INDEX IF NOT EXISTS idx_notes_case     ON staff_notes(case_id);
-CREATE INDEX IF NOT EXISTS idx_evidence_case  ON evidence(case_id);
--- Admin "All cases" list is sorted by last update.
-CREATE INDEX IF NOT EXISTS idx_cases_updated  ON cases(updated_at);
 -- Security panel counts (failed sign-ins in 24 h, denials in 7 days) and the
 -- "last verification" lookup filter the audit log by action and time.
-CREATE INDEX IF NOT EXISTS idx_audit_action   ON audit_log(action, ts);
+CREATE INDEX IF NOT EXISTS audit.idx_audit_action ON audit_log(action, ts);
 """
 
 
@@ -141,6 +155,10 @@ def get_db():
         # SQLite ignores REFERENCES unless this is switched on for every
         # connection. With it on, a case cannot point to a user who does not exist.
         conn.execute("PRAGMA foreign_keys = ON")
+        # Overwrite deleted data with zeros instead of leaving it in free space.
+        conn.execute("PRAGMA secure_delete = ON")
+        # The audit trail is a separate file, joined to this connection.
+        conn.execute("ATTACH DATABASE ? AS audit", (current_app.config["AUDIT_DATABASE"],))
         g.db = conn
     return g.db
 
@@ -158,7 +176,28 @@ def init_db():
     because every statement uses IF NOT EXISTS and never touches existing data."""
     conn = get_db()
     conn.executescript(SCHEMA)
+    conn.executescript(AUDIT_SCHEMA)
+    _move_old_audit_log(conn)
     conn.commit()
+
+
+def _move_old_audit_log(conn):
+    """Older versions kept audit_log inside support.db. Copy those rows into
+    audit.db (only if it is still empty, so nothing is ever duplicated), then
+    remove the old table. Copy and removal happen in one transaction."""
+    old = conn.execute("SELECT 1 FROM main.sqlite_master WHERE type = 'table' "
+                       "AND name = 'audit_log'").fetchone()
+    if old is None:
+        return
+    old_rows = conn.execute("SELECT COUNT(*) FROM main.audit_log").fetchone()[0]
+    new_rows = conn.execute("SELECT COUNT(*) FROM audit.audit_log").fetchone()[0]
+    if old_rows and new_rows:
+        # Never guess with audit evidence: stop and let a person decide.
+        raise RuntimeError("Both support.db and audit.db contain audit entries. "
+                           "Move them by hand before starting the app.")
+    if old_rows:
+        conn.execute("INSERT INTO audit.audit_log SELECT * FROM main.audit_log")
+    conn.execute("DROP TABLE main.audit_log")
 
 
 def init_app(app):

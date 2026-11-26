@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Flask, g, redirect, render_template, url_for
 
-from . import audit, auth, cases, db, security, views
+from . import audit, auth, cases, crypto, db, security, views
 from .constants import CATEGORIES, STATUSES
 
 
@@ -44,6 +44,7 @@ def create_app(test_config=None):
     secure_cookie = os.environ.get("COOKIE_SECURE", "0") == "1"
     app.config.update(
         DATABASE=os.path.join(app.instance_path, "support.db"),
+        AUDIT_DATABASE=os.path.join(app.instance_path, "audit.db"),  # separate file, see db.py
         UPLOAD_FOLDER=os.path.join(app.instance_path, "uploads"),
         MAX_CONTENT_LENGTH=6 * 1024 * 1024,           # hard cap on any request body
         SESSION_COOKIE_HTTPONLY=True,                 # JavaScript cannot read the cookie
@@ -61,9 +62,12 @@ def create_app(test_config=None):
     # login, so it is never written in the code.
     app.config["SECRET_KEY"] = app.config.get("SECRET_KEY") or _load_secret_key(app.instance_path)
 
+    crypto.init_app(app)  # loads the data encryption key (separate from SECRET_KEY)
     db.init_app(app)
     with app.app_context():
         db.init_db()  # creates tables if they do not exist yet
+        # Encrypts anything saved before encryption existed; no-op afterwards.
+        crypto.encrypt_existing_data(db.get_db(), app.config["UPLOAD_FOLDER"])
 
     # These two hooks run around EVERY request, so no page can skip them:
     # the CSRF check before the page code runs, the security headers after.

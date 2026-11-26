@@ -8,6 +8,7 @@ Unauthorised access returns 404 (not 403) so attackers cannot discover which
 case numbers exist (prevents IDOR enumeration), and the attempt is logged.
 """
 import hashlib
+import io
 import os
 import uuid
 
@@ -17,7 +18,7 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 
-from . import audit, security
+from . import audit, crypto, security
 from .auth import login_required, role_required
 from .constants import (
     ALLOWED_EXTENSIONS, MAX_FILE_BYTES, MAX_FILES_PER_CASE, MAX_MESSAGE,
@@ -105,6 +106,12 @@ def case_timeline(case, role):
     return events
 
 
+def _reveal(stored, target_type, target_id):
+    """Decrypt one value for display. If it was altered or the key is wrong,
+    log DECRYPT_FAILED and show a notice instead of the raw value."""
+    return crypto.reveal(stored, lambda: audit.log("DECRYPT_FAILED", target_type, target_id))
+
+
 def _is_locked(case):
     return bool(case["is_archived"]) or case["status"] == "Closed"
 
@@ -125,19 +132,28 @@ def detail(case_id):
         audit.log("CASE_VIEWED", "case", case_id)
     if role == "admin":
         # Strip the subject and description before the page is built, so the
-        # template cannot show them even by mistake.
+        # template cannot show them even by mistake. Admin pages never decrypt.
         ctx["case"] = admin_safe(case)
     else:
+        # Decrypt only here, just before showing the page to someone allowed
+        # to see it. Everywhere else the text stays encrypted.
+        visible = dict(case)
+        visible["description"] = _reveal(case["description"], "case", case_id)
+        ctx["case"] = visible
         ctx["timeline"] = case_timeline(case, role)
-        ctx["messages"] = db.execute(
-            "SELECT m.*, u.full_name, u.role FROM messages m JOIN users u ON u.id = m.sender_id "
-            "WHERE m.case_id = ? ORDER BY m.id", (case_id,)).fetchall()
+        ctx["messages"] = [
+            {**dict(m), "body": _reveal(m["body"], "message", m["id"])}
+            for m in db.execute(
+                "SELECT m.*, u.full_name, u.role FROM messages m JOIN users u ON u.id = m.sender_id "
+                "WHERE m.case_id = ? ORDER BY m.id", (case_id,))]
         ctx["evidence"] = db.execute(
             "SELECT * FROM evidence WHERE case_id = ? ORDER BY id", (case_id,)).fetchall()
     if role == "officer":
-        ctx["notes"] = db.execute(
-            "SELECT n.*, u.full_name FROM staff_notes n JOIN users u ON u.id = n.officer_id "
-            "WHERE n.case_id = ? ORDER BY n.id", (case_id,)).fetchall()
+        ctx["notes"] = [
+            {**dict(n), "note": _reveal(n["note"], "note", n["id"])}
+            for n in db.execute(
+                "SELECT n.*, u.full_name FROM staff_notes n JOIN users u ON u.id = n.officer_id "
+                "WHERE n.case_id = ? ORDER BY n.id", (case_id,))]
     if role == "admin":
         ctx["officers"] = db.execute(
             "SELECT id, full_name FROM users WHERE role = 'officer' AND is_active = 1 "
@@ -188,8 +204,10 @@ def upload(case_id):
     stored_name = uuid.uuid4().hex
     folder = current_app.config["UPLOAD_FOLDER"]
     os.makedirs(folder, exist_ok=True)
+    # The file is encrypted before it touches the disk. The checks above and
+    # the SHA-256 fingerprint below use the original bytes.
     with open(os.path.join(folder, stored_name), "xb") as fh:
-        fh.write(data)
+        fh.write(crypto.encrypt_bytes(data))
 
     display_name = secure_filename(file.filename) or f"evidence.{ext}"
     now = utcnow()
@@ -218,8 +236,19 @@ def download(evidence_id):
     path = os.path.join(current_app.config["UPLOAD_FOLDER"], item["stored_name"])
     if not os.path.isfile(path):
         abort(404)
+    with open(path, "rb") as fh:
+        stored = fh.read()
+    try:
+        data = crypto.decrypt_bytes(stored)
+    except (crypto.InvalidToken, ValueError):
+        # The file on disk was changed or replaced: refuse it and record why.
+        audit.log("DECRYPT_FAILED", "evidence", evidence_id, "file could not be decrypted")
+        abort(404)
+    if hashlib.sha256(data).hexdigest() != item["sha256"]:
+        audit.log("DECRYPT_FAILED", "evidence", evidence_id, "fingerprint mismatch")
+        abort(404)
     audit.log("EVIDENCE_DOWNLOADED", "evidence", evidence_id, f"case_id={item['case_id']}")
-    return send_file(path, mimetype=item["mime_type"], as_attachment=True,
+    return send_file(io.BytesIO(data), mimetype=item["mime_type"], as_attachment=True,
                      download_name=item["original_name"])
 
 
@@ -239,7 +268,7 @@ def message(case_id):
     now = utcnow()
     db = get_db()
     cur = db.execute("INSERT INTO messages (case_id, sender_id, body, created_at) VALUES (?,?,?,?)",
-                     (case_id, g.user["id"], body, now))
+                     (case_id, g.user["id"], crypto.encrypt_text(body), now))
     db.execute("UPDATE cases SET updated_at = ? WHERE id = ?", (now, case_id))
     audit.log("MESSAGE_SENT", "case", case_id, f"message_id={cur.lastrowid}")
     flash("Message sent.", "ok")
@@ -282,7 +311,7 @@ def add_note(case_id):
     now = utcnow()
     db = get_db()
     cur = db.execute("INSERT INTO staff_notes (case_id, officer_id, note, created_at) VALUES (?,?,?,?)",
-                     (case_id, g.user["id"], note, now))
+                     (case_id, g.user["id"], crypto.encrypt_text(note), now))
     db.execute("UPDATE cases SET updated_at = ? WHERE id = ?", (now, case_id))
     audit.log("NOTE_ADDED", "case", case_id, f"note_id={cur.lastrowid}")
     flash("Internal note saved.", "ok")

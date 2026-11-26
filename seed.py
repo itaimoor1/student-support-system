@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 from werkzeug.security import generate_password_hash
 
-from support import create_app, security
+from support import create_app, crypto, security
 from support.db import get_db, utcnow
 
 USERS = [
@@ -84,7 +84,7 @@ def main():
             db.execute(
                 "INSERT INTO cases (student_user_id, category, subject, description, status, "
                 "assigned_officer_id, submitted_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-                (ids[student], category, subject, description, status,
+                (ids[student], category, subject, crypto.encrypt_text(description), status,
                  ids[officer] if officer else None, when, when))
         db.commit()
         print("\nDone. Start the app with:  python app.py\n")

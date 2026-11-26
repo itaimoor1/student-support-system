@@ -73,7 +73,20 @@
           <li>
             <span><a href="{{ url_for('cases.download', evidence_id=e['id']) }}">{{ e['original_name'] }}</a>
               <span class="muted small">· {{ (e['size_bytes'] / 1024)|round(1) }} KB · {{ e['uploaded_at'] }} UTC</span></span>
-            <span class="muted small mono" title="SHA-256 fingerprint">{{ e['sha256'][:12] }}…</span>
+            <span class="file-actions">
+              <span class="muted small mono" title="SHA-256 fingerprint">{{ e['sha256'][:12] }}…</span>
+              {% if role == 'student' and not locked and e['uploader_id'] == g.user['id'] %}
+              {# A real form (POST + CSRF token), never a link: deleting must not happen by visiting a URL. #}
+              <form method="post" class="inline-form" action="{{ url_for('cases.delete_evidence', evidence_id=e['id']) }}"
+                    data-confirm-title="Remove this file?"
+                    data-confirm-detail="{{ e['original_name'] }}"
+                    data-confirm="It will be deleted permanently and cannot be recovered. Your support officer will see on the case timeline that a file was removed."
+                    data-confirm-ok="Remove file">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn small danger" type="submit" aria-label="Remove {{ e['original_name'] }}">Remove</button>
+              </form>
+              {% endif %}
+            </span>
           </li>
           {% endfor %}
         </ul>

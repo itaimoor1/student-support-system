@@ -1,4 +1,4 @@
-"""Case actions shared by all roles: view, upload, message, notes, status, assign, archive.
+"""Case actions shared by all roles: view, upload, delete own upload, message, notes, status, assign, archive.
 
 ACCESS RULES (checked on the server for every request):
   student : only their OWN cases
@@ -71,6 +71,7 @@ TIMELINE_EVENTS = {
     "STATUS_CHANGED": ("Status changed", True),
     "MESSAGE_SENT": ("Message sent", True),
     "EVIDENCE_UPLOADED": ("Evidence uploaded", True),
+    "EVIDENCE_DELETED": ("Evidence removed by the student", True),
     "CASE_ARCHIVED": ("Case archived", True),
     "NOTE_ADDED": ("Internal note added", False),
 }
@@ -250,6 +251,51 @@ def download(evidence_id):
     audit.log("EVIDENCE_DOWNLOADED", "evidence", evidence_id, f"case_id={item['case_id']}")
     return send_file(io.BytesIO(data), mimetype=item["mime_type"], as_attachment=True,
                      download_name=item["original_name"])
+
+
+@bp.route("/evidence/<int:evidence_id>/delete", methods=["POST"])
+@login_required
+@role_required("student")
+def delete_evidence(evidence_id):
+    """The one real delete in the app: a student removes a file they uploaded
+    by mistake (wrong document, or more personal detail than intended).
+
+    Rules, all checked on the server:
+      - POST with a valid CSRF token only (the global hook rejects anything else)
+      - students only, on their own case (load_case gives 404 otherwise)
+      - only the person who uploaded the file
+      - only while the case is open: once it is closed or archived the
+        evidence is part of the record and can no longer change
+    The deletion is audited and shown on the case timeline, so the officer can
+    see that a file was removed. Everything else in the app is archived or
+    disabled instead of deleted, to keep the record intact.
+    """
+    db = get_db()
+    item = db.execute("SELECT * FROM evidence WHERE id = ?", (evidence_id,)).fetchone()
+    if item is None:
+        abort(404)
+    case = load_case(item["case_id"])
+    if item["uploader_id"] != g.user["id"]:
+        audit.log("ACCESS_DENIED", "evidence", evidence_id, "only the uploader may delete")
+        abort(404)
+    if _is_locked(case):
+        flash("This case is closed, so its evidence can no longer be changed.", "error")
+        return _back(case["id"])
+
+    db.execute("DELETE FROM evidence WHERE id = ?", (evidence_id,))
+    db.execute("UPDATE cases SET updated_at = ? WHERE id = ?", (utcnow(), case["id"]))
+    # The file name is not logged (it may be personal); the ID and fingerprint
+    # are enough to show which file was removed. log() also commits the delete.
+    audit.log("EVIDENCE_DELETED", "case", case["id"],
+              f"evidence_id={evidence_id} sha256={item['sha256'][:16]}")
+    # Remove the file only after the database change is saved. If removal
+    # failed, what is left is an encrypted file that nothing points to.
+    try:
+        os.remove(os.path.join(current_app.config["UPLOAD_FOLDER"], item["stored_name"]))
+    except FileNotFoundError:
+        pass
+    flash("File removed.", "ok")
+    return _back(case["id"])
 
 
 # -------------------------------------------------- student + officer chat ---

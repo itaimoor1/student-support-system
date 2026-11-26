@@ -178,3 +178,74 @@ def test_evidence_download_access_and_headers(app, make_client, helpers):
         assert other.get(f"/evidence/{eid}").status_code == 404, user
     # not logged in: redirected
     assert make_client().get(f"/evidence/{eid}").status_code == 302
+
+
+# ------------------------------------------- deleting your own evidence ---
+def _upload(app, client, helpers, case_id):
+    helpers.post(client, f"/case/{case_id}/upload",
+                 {"evidence": (io.BytesIO(PDF), "wrong-file.pdf")}, content_type="multipart/form-data")
+    with app.app_context():
+        return get_db().execute("SELECT id, stored_name FROM evidence ORDER BY id DESC").fetchone()
+
+
+def _count(app, sql, *args):
+    with app.app_context():
+        return get_db().execute(sql, args).fetchone()[0]
+
+
+def test_student_can_delete_own_evidence_while_case_is_open(app, make_client, helpers):
+    c, case_id = _student_case(app, make_client, helpers)
+    item = _upload(app, c, helpers, case_id)
+    path = os.path.join(app.config["UPLOAD_FOLDER"], item["stored_name"])
+    assert os.path.exists(path)
+    page = c.get(f"/case/{case_id}").data
+    assert b"Remove" in page                                      # the button is offered
+    # The confirmation pop-up is driven by data-* attributes and app.js only:
+    # no inline script or onclick handler, so the CSP stays strict.
+    assert b'data-confirm-title="Remove this file?"' in page
+    assert b"onclick" not in page and b"<script>" not in page
+    r = helpers.post(c, f"/evidence/{item['id']}/delete")
+    assert r.status_code == 302
+    assert _count(app, "SELECT COUNT(*) FROM evidence") == 0     # database row gone
+    assert not os.path.exists(path)                               # encrypted file gone
+    assert _count(app, "SELECT COUNT(*) FROM audit_log WHERE action = 'EVIDENCE_DELETED'") == 1
+    # The removal stays visible to the officer on the case timeline.
+    off = make_client()
+    helpers.login(off, "officer1")
+    assert b"Evidence removed by the student" in off.get(f"/case/{case_id}").data
+
+
+def test_only_the_uploading_student_can_delete_evidence(app, make_client, helpers):
+    c, case_id = _student_case(app, make_client, helpers)
+    item = _upload(app, c, helpers, case_id)
+    for user, expected in (("student2", 404), ("officer1", 403), ("officer2", 403), ("admin1", 403)):
+        other = make_client()
+        helpers.login(other, user)
+        assert helpers.post(other, f"/evidence/{item['id']}/delete").status_code == expected, user
+    assert _count(app, "SELECT COUNT(*) FROM evidence") == 1
+    assert _count(app, "SELECT COUNT(*) FROM audit_log WHERE action = 'ACCESS_DENIED'") == 4
+    # The officer sees the file but no Remove button.
+    off = make_client()
+    helpers.login(off, "officer1")
+    assert b"Remove" not in off.get(f"/case/{case_id}").data
+
+
+def test_evidence_delete_needs_post_and_csrf_token(app, make_client, helpers):
+    c, case_id = _student_case(app, make_client, helpers)
+    item = _upload(app, c, helpers, case_id)
+    assert c.get(f"/evidence/{item['id']}/delete").status_code == 405       # a link cannot delete
+    assert c.post(f"/evidence/{item['id']}/delete").status_code == 400      # no CSRF token
+    assert _count(app, "SELECT COUNT(*) FROM evidence") == 1
+
+
+def test_evidence_cannot_be_deleted_once_case_is_closed(app, make_client, helpers):
+    c, case_id = _student_case(app, make_client, helpers)
+    item = _upload(app, c, helpers, case_id)
+    with app.app_context():
+        db = get_db()
+        db.execute("UPDATE cases SET status = 'Closed' WHERE id = ?", (case_id,))
+        db.commit()
+    assert b"Remove" not in c.get(f"/case/{case_id}").data
+    helpers.post(c, f"/evidence/{item['id']}/delete")
+    assert _count(app, "SELECT COUNT(*) FROM evidence") == 1
+    assert os.path.exists(os.path.join(app.config["UPLOAD_FOLDER"], item["stored_name"]))

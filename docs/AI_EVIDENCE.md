@@ -18,11 +18,11 @@ This appendix gives dated evidence of all generative AI use, as the brief requir
 | ChatGPT | 5 Nov 2026 | Research and review of the project; its suggestions were compared with Claude Code before choosing changes. |
 | Cursor | 10 Nov 2026 | Colour theme, logo and favicon colours; filling in student details in the AI use statement. |
 | Claude Code | 20 to 23 Nov 2026 | Help running the app, checking the project against the brief, rewriting the AI use statement and adding this appendix; test levels with new unit and end-to-end tests, code comments, audit concurrency fix, admin case paging, "Verify now" audit check, load test, and report sections on test levels, CSRF and library choices, and data storage and scalability. |
-| Claude Code | 26 Nov 2026 | Comparison with the assessment scenario, encryption at rest with the cryptography library, separate audit database, tests and related report updates; test plan, architecture and data model diagrams, stakeholder table, project plan, deployment guide and Dockerfile. Final review against the brief: evidence delete feature, more code comments, ethical requirements, report corrections and AI image labels. |
+| Claude Code | 26 Nov 2026 | Comparison with the assessment scenario, encryption at rest with the cryptography library, separate audit database, tests and related report updates; test plan, architecture and data model diagrams, stakeholder table, project plan, deployment guide and Dockerfile. Final review against the brief: evidence delete feature, more code comments, ethical requirements, report corrections and AI image labels; ethical reflection section and clearer wording in Appendix D. |
 
 ## D.3 Claude (claude.ai), 4 November 2026
 
-The first version of the project was made with Claude on claude.ai on 4 November 2026, using a previous Claude account. That account's chat history is no longer available to me, so I cannot include screenshots of it. The earliest saved evidence is my Claude Code prompt at 08:59 UTC on 5 November 2026: "see this file i have created this projec tin the web."
+I made the first version of the project on 4 November 2026 with Claude in the web browser (claude.ai). That chat was in a Claude account I used before, which I can no longer open, so I cannot include screenshots of it. The earliest saved evidence is the prompt I typed into Claude Code at 08:59 UTC on 5 November 2026, when I continued working on that first version in VS Code: "see this file i have created this projec tin the web." ("In the web" means on the claude.ai website.)
 
 ## D.4 ChatGPT recommendation, 5 November 2026
 
@@ -51,7 +51,7 @@ I pasted this ChatGPT output into Claude Code at 09:23 UTC on 5 November 2026 (e
 
 ## D.6 Claude Code session, 5 November 2026
 
-Most of the AI help in this project came from Claude Code in VS Code. Long sessions are summarised automatically when they run out of space, so earlier parts cannot be shown in full. The screenshot below shows the session header and date of a Claude Code session on this project on Thursday 5 November 2026. The work done in each Claude Code session can also be checked against the dated commits and pull requests on GitHub (report Section 4.5).
+Most of the AI help in this project came from Claude Code in VS Code. Long sessions are summarised automatically when they run out of space, so earlier parts cannot be shown in full. The screenshot below shows the session header and date of a Claude Code session on this project on Thursday 5 November 2026. The work done in each Claude Code session can also be checked against the dated commits and pull requests on GitHub (report Section 4.5). The line "This session is being continued from a previous conversation" in Figure D3 is Claude Code's own automatic message: it means Claude Code summarised the earlier part of the same chat to free up space. It does not refer to work by anyone else.
 
 ![Claude Code session on this project, Thursday 5 November 2026, 4:16 PM.](ai_evidence/claude_code_2026-11-05_session.png)
 

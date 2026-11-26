@@ -9,7 +9,7 @@ The Student Support Service currently handles sensitive requests (wellbeing, fin
 
 | Role | What they can do |
 |------|------------------|
-| **Student** | Submit support requests, view own cases and status, upload evidence, message the assigned officer |
+| **Student** | Submit support requests, view own cases and status, upload evidence (and remove a file uploaded by mistake while the case is open), message the assigned officer |
 | **Support Officer** | View assigned cases, update status, add private notes, message the student |
 | **Administrator** | Create/disable users, reset passwords, assign and archive cases, read the audit log (case *content* is hidden from admins) |
 
@@ -30,7 +30,7 @@ If `python3` is not available, try `python` instead (Windows often uses `py -m v
 Run the tests (with the venv still activated):
 
 ```bash
-python -m pytest -v                # 120 tests, all should pass
+python -m pytest -v                # 124 tests, all should pass
 python -m pytest -m unit           # run one level only: unit, integration or e2e
 ```
 
@@ -58,7 +58,7 @@ If something goes wrong:
 | Parameterised SQL + CHECK constraints; audit log in a separate database file | `support/db.py` |
 | Dashboards, user management, audit page | `support/views.py` |
 | Admin overview charts | `support/stats.py` |
-| 120 automated tests (25 unit, 93 integration, 2 end-to-end) | `tests/` |
+| 124 automated tests (25 unit, 97 integration, 2 end-to-end) | `tests/` |
 | Full report (requirements, STRIDE, ethics, risk) | `docs/Security_Report.docx` |
 
 ## Project layout

@@ -7,12 +7,12 @@ Student: Taimoor Imran   Student ID: 2603441
 
 I used generative AI to:
 
-- build the first version of the application, the requirements and the report draft with Claude on claude.ai (4 November 2026);
+- build the first version of the application, the requirements and the report draft with Claude in the web browser (claude.ai), in a Claude account I used before (4 November 2026);
 - change and extend the application with Claude Code: hiding case subjects from administrators, the case activity timeline, the dashboard redesign and statistics, audit log pagination, the show/hide password script, report updates, and help with making Git commits (5 to 7 November 2026);
 - change the colour theme, logo colours and favicon, and fill in my details in this statement, with Cursor (10 November 2026);
 - research and review the project with ChatGPT, and compare its suggestions with Claude Code's work so I could choose which changes to apply (5 November 2026);
 - with Claude Code: check the project against the assessment brief, rewrite this statement in the module's required format, label the tests by level and write new unit and end-to-end tests, add comments to three code files, fix an audit log concurrency bug, add paging to the admin case list and an on-demand "Verify now" audit check, run a load test, and draft the report sections on test levels, the CSRF and library choices, and data storage and scalability (20 to 23 November 2026);
-- with Claude Code: compare the project with the assessment scenario, add encryption at rest (case descriptions, staff notes, messages and evidence files) with the cryptography library, move the audit log into a separate database, write the tests for both, and draft the related report updates; then draft the test plan, the architecture, data model and trust boundary diagrams, the stakeholder table, the project plan, the deployment guide and a Dockerfile; and, after a final review against the brief, add the evidence delete feature with its tests, more code comments, ethical requirements, report corrections and labels for AI-generated images (26 November 2026).
+- with Claude Code: compare the project with the assessment scenario, add encryption at rest (case descriptions, staff notes, messages and evidence files) with the cryptography library, move the audit log into a separate database, write the tests for both, and draft the related report updates; then draft the test plan, the architecture, data model and trust boundary diagrams, the stakeholder table, the project plan, the deployment guide and a Dockerfile; and, after a final review against the brief, add the evidence delete feature with its tests, more code comments, ethical requirements, report corrections and labels for AI-generated images; and finally the ethical reflection section of the report and clearer wording in Appendix D (26 November 2026).
 
 AI-generated images are labelled: the report diagrams (Figures 1 to 3) were drawn by a script written by Claude Code (see report Appendix D.7). The shield logo and the favicon are my own designs, made in Canva; Cursor only changed their colours.
 
@@ -34,7 +34,7 @@ Period of use: 4 November 2026 to 26 November 2026.
 - Created the GitHub repository and made the commits.
 - Checked the requirements against the assessment brief.
 - Edited the report in my own words.
-- Worked on the security report, the README and the step-by-step guide: reviewed the AI drafts, checked them against the brief, and edited them in my own words.
+- Worked on the security report, the README and a personal step-by-step setup guide (kept for myself, not part of the submission): reviewed the AI drafts, checked them against the brief, and edited them in my own words.
 - Worked on the user interface (layout, logo, avatars, profile page): designed the shield logo and the favicon myself in Canva, reviewed the design, chose the colour theme, and made sure the logo is an original design, not an official university logo.
 - Compared the suggestions from different AI tools and chose which ones to apply.
 

@@ -13,15 +13,19 @@ from .audit import last_verification
 from .constants import CATEGORIES, STATUSES
 from .db import get_db
 
-TRAIL_DAYS = 14
+TRAIL_DAYS = 14  # length of the "requests per day" chart
 
 
 def _since(days=0, hours=0):
+    """UTC time `days`/`hours` ago, in the same text format as the database,
+    so it can be compared directly in SQL (ts >= ?)."""
     t = datetime.now(timezone.utc) - timedelta(days=days, hours=hours)
     return t.strftime("%Y-%m-%d %H:%M:%S")
 
 
 def _count(sql, params=()):
+    """Run a COUNT(*) query and return the number. Values are always passed as
+    ? parameters; the SQL text itself is fixed in this file."""
     return get_db().execute(sql, params).fetchone()[0]
 
 
@@ -49,7 +53,12 @@ def _nice_max(value):
 
 
 def column_chart(days):
-    """days: list of (label, count) oldest first. Returns geometry for the template."""
+    """days: list of (label, count) oldest first. Returns geometry for the template.
+
+    All sizes are worked out here in Python, so the template only places
+    ready-made numbers into SVG attributes (no inline styles, no scripts).
+    """
+    # Canvas size and margins in SVG units; the plot area is what is left.
     width, height, left, top, bottom = 560, 190, 30, 16, 26
     plot_w, plot_h = width - left - 8, height - top - bottom
     top_value = _nice_max(max((c for _, c in days), default=0))
@@ -58,6 +67,7 @@ def column_chart(days):
     peak = max((c for _, c in days), default=0)
     bars = []
     for i, (label, count) in enumerate(days):
+        # Centre the column in its slot; its height is proportional to the count.
         x = left + i * slot + (slot - bar_w) / 2
         h = plot_h * count / top_value
         y = top + plot_h - h
@@ -70,6 +80,7 @@ def column_chart(days):
             "show_value": count > 0 and (count == peak or i == len(days) - 1),
             "show_tick": i % 2 == (len(days) - 1) % 2,  # every other day, ending on today
         })
+    # Five horizontal gridlines: 0, 1/4, 1/2, 3/4 and the top of the axis.
     grid = []
     for k in range(5):
         value = top_value * k // 4
@@ -84,7 +95,7 @@ def column_chart(days):
 def bar_chart(rows):
     """rows: list of (label, count). Horizontal bars, one hue, value at the tip."""
     label_w, row_h, bar_h, width = 118, 34, 14, 320
-    track = width - label_w - 30
+    track = width - label_w - 30  # room for the bar after the label column
     top_value = max((c for _, c in rows), default=0) or 1
     items = []
     for i, (label, count) in enumerate(rows):
@@ -103,12 +114,19 @@ def bar_chart(rows):
 
 # ------------------------------------------------------------------ numbers ---
 def admin_overview():
+    """Everything the admin dashboard shows, as plain numbers and chart shapes.
+
+    Every query here counts rows or groups by status, category, date or
+    officer. None of them selects a subject, description, message or note.
+    """
     db = get_db()
     by_status = dict(db.execute("SELECT status, COUNT(*) FROM cases GROUP BY status").fetchall())
     by_category = dict(db.execute("SELECT category, COUNT(*) FROM cases GROUP BY category").fetchall())
 
     today = datetime.now(timezone.utc).date()
     first = today - timedelta(days=TRAIL_DAYS - 1)
+    # Requests per day for the last TRAIL_DAYS days. Days with no requests
+    # are filled in with 0 below, so the chart always has 14 columns.
     per_day = dict(db.execute(
         "SELECT substr(submitted_at, 1, 10), COUNT(*) FROM cases "
         "WHERE submitted_at >= ? GROUP BY 1", (first.isoformat(),)).fetchall())
@@ -130,6 +148,7 @@ def admin_overview():
         "officers": _count("SELECT COUNT(*) FROM users WHERE role='officer' AND is_active=1"),
     }
 
+    # Cases per active officer, split by stage, busiest officer first.
     workload = db.execute(
         "SELECT u.full_name, "
         "  SUM(CASE WHEN c.status IN ('New','In Progress') THEN 1 ELSE 0 END) AS active, "
@@ -139,6 +158,7 @@ def admin_overview():
         "WHERE u.role = 'officer' AND u.is_active = 1 "
         "GROUP BY u.id ORDER BY active DESC, u.full_name").fetchall()
 
+    # Security indicators for the dashboard panel, all taken from counts.
     security = {
         "failed_24h": _count("SELECT COUNT(*) FROM audit_log WHERE action IN "
                              "('LOGIN_FAILED','LOGIN_BLOCKED','ACCOUNT_LOCKED') AND ts >= ?",

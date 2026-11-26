@@ -1,4 +1,14 @@
-"""Login, logout, password change, session handling and access-control decorators."""
+"""Login, logout, password change, session handling and access-control decorators.
+
+Security notes
+- Passwords are checked with werkzeug's scrypt hashes; the plain password is
+  never stored or logged.
+- Every failure shows the SAME message, so an attacker cannot tell a wrong
+  password from an unknown or locked account (no username enumeration).
+- Five wrong passwords lock the account for 15 minutes (online guessing).
+- The session is checked again on every request (time limits, account still
+  active, session_version), so a disabled account loses access at once.
+"""
 import functools
 import time
 from datetime import datetime, timedelta, timezone
@@ -49,6 +59,8 @@ def load_user():
 
 
 def login_required(view):
+    """Decorator: send anyone who is not signed in to the login page.
+    functools.wraps keeps the view's own name, which Flask uses for routing."""
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
         if g.user is None:
@@ -74,10 +86,18 @@ def role_required(*roles):
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
+    """Show the sign-in form (GET) or check the submitted details (POST).
+
+    The checks run in this order: unknown user, locked account, wrong password
+    or disabled account, then success. Each failure returns status 401 with the
+    same generic message and is written to the audit log.
+    """
     if g.user is not None:
         return redirect(url_for("index"))
 
     if request.method == "POST":
+        # Inputs are capped before use. The lookup uses a ? placeholder, so a
+        # username such as "' OR 1=1 --" is just text (no SQL injection).
         username = request.form.get("username", "").strip()[:64]
         password = request.form.get("password", "")[:256]  # cap length: slow hashing is costly
         db = get_db()
@@ -85,6 +105,8 @@ def login():
         now = utcnow()
 
         if user is None:
+            # Do the same slow hash work as for a real user, so the response
+            # time does not reveal that this username does not exist.
             check_password_hash(_DUMMY_HASH, password)
             # The typed username is deliberately NOT logged: people sometimes
             # paste their password into the username box.
@@ -98,6 +120,8 @@ def login():
             return render_template("login.html"), 401
 
         if not user["is_active"] or not check_password_hash(user["password_hash"], password):
+            # Count the failure. On the fifth one, lock the account for
+            # LOCKOUT_MINUTES and reset the counter for after the lock ends.
             attempts = user["failed_attempts"] + 1
             locked_until = None
             if attempts >= current_app.config["MAX_LOGIN_ATTEMPTS"]:
@@ -115,9 +139,9 @@ def login():
         # (including the old CSRF token) -> protects against session fixation.
         session.clear()
         session["user_id"] = user["id"]
-        session["sv"] = user["session_version"]
-        session["login_at"] = time.time()
-        session.permanent = True
+        session["sv"] = user["session_version"]  # compared on every request (revocation)
+        session["login_at"] = time.time()         # for the 8-hour absolute limit
+        session.permanent = True                  # enables the 30-minute idle limit
         db.execute("UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?",
                    (now, user["id"]))
         audit.log("LOGIN_SUCCESS", "user", user["id"], actor=user)
@@ -129,6 +153,8 @@ def login():
 @bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
+    """POST only (with the CSRF token), so another website cannot sign a user
+    out with a hidden link or image."""
     audit.log("LOGOUT", "user", g.user["id"])
     session.clear()
     flash("You have been logged out.", "ok")
@@ -138,6 +164,12 @@ def logout():
 @bp.route("/change-password", methods=["GET", "POST"])
 @login_required
 def change_password():
+    """Change your own password. Also the forced first step for accounts that
+    an administrator created or reset (must_change_password = 1).
+
+    The current password is required, so someone using an unlocked computer
+    cannot take over the account. All errors are collected and shown together.
+    """
     if request.method == "POST":
         current = request.form.get("current_password", "")
         new = request.form.get("new_password", "")
@@ -155,6 +187,8 @@ def change_password():
                 flash(e, "error")
             return render_template("change_password.html"), 400
 
+        # Raising session_version makes every other session for this user
+        # invalid on its next request (see load_user above).
         db = get_db()
         new_version = g.user["session_version"] + 1
         db.execute(

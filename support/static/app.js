@@ -139,6 +139,85 @@
     });
   });
 
+  // ------------------------------------------ confirm before deleting ---
+  // Forms marked data-confirm ask once, in a styled pop-up (<dialog>), before
+  // they are sent. The text comes from data-* attributes that the server has
+  // already escaped, and it is written with textContent, never innerHTML.
+  // Without JavaScript the form still works; the server checks every rule
+  // either way. Old browsers without <dialog> get the built-in confirm box.
+  var confirmForms = document.querySelectorAll("form[data-confirm]");
+  if (confirmForms.length) {
+    var hasDialog = typeof HTMLDialogElement === "function";
+    var dialog, titleEl, textEl, detailEl, okBtn, cancelBtn;
+    var pendingForm = null;
+
+    var send = function (f) {
+      f.setAttribute("data-confirmed", "1");
+      f.submit();  // submit() does not fire the submit event again
+    };
+
+    if (hasDialog) {
+      var make = function (tag, cls) {
+        var el = document.createElement(tag);
+        if (cls) el.className = cls;
+        return el;
+      };
+      dialog = make("dialog", "confirm-dialog");
+      dialog.setAttribute("aria-labelledby", "confirm-title");
+      dialog.setAttribute("aria-describedby", "confirm-text");
+      var icon = make("div", "confirm-icon");
+      icon.textContent = "!";
+      icon.setAttribute("aria-hidden", "true");
+      titleEl = make("h2", "confirm-title");
+      titleEl.id = "confirm-title";
+      detailEl = make("p", "confirm-detail mono");
+      textEl = make("p", "confirm-text");
+      textEl.id = "confirm-text";
+      var actions = make("div", "confirm-actions");
+      cancelBtn = make("button", "btn secondary");
+      cancelBtn.type = "button";
+      cancelBtn.textContent = "Cancel";
+      okBtn = make("button", "btn danger");
+      okBtn.type = "button";
+      actions.append(cancelBtn, okBtn);
+      dialog.append(icon, titleEl, detailEl, textEl, actions);
+      document.body.appendChild(dialog);
+
+      cancelBtn.addEventListener("click", function () { dialog.close("cancel"); });
+      okBtn.addEventListener("click", function () { dialog.close("ok"); });
+      // A click on the dark backdrop (outside the box) also cancels.
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) dialog.close("cancel");
+      });
+      // Esc closes the dialog natively with an empty returnValue (= cancel).
+      dialog.addEventListener("close", function () {
+        var f = pendingForm;
+        pendingForm = null;
+        if (f && dialog.returnValue === "ok") send(f);
+      });
+    }
+
+    confirmForms.forEach(function (f) {
+      f.addEventListener("submit", function (event) {
+        if (f.getAttribute("data-confirmed") === "1") return;
+        event.preventDefault();
+        if (!hasDialog) {
+          if (window.confirm(f.getAttribute("data-confirm"))) send(f);
+          return;
+        }
+        pendingForm = f;
+        titleEl.textContent = f.getAttribute("data-confirm-title") || "Are you sure?";
+        textEl.textContent = f.getAttribute("data-confirm");
+        detailEl.textContent = f.getAttribute("data-confirm-detail") || "";
+        detailEl.hidden = !detailEl.textContent;
+        okBtn.textContent = f.getAttribute("data-confirm-ok") || "Confirm";
+        dialog.returnValue = "";
+        dialog.showModal();
+        cancelBtn.focus();  // the safe choice has focus, so Enter does not delete
+      });
+    });
+  }
+
   // Never submit a password field as visible text left on screen: hide all
   // fields again just before a form is sent.
   document.querySelectorAll("form").forEach(function (f) {

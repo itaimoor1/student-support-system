@@ -18,7 +18,7 @@ This appendix gives dated evidence of all generative AI use, as the brief requir
 | ChatGPT | 5 Nov 2026 | Research and review of the project; its suggestions were compared with Claude Code before choosing changes. |
 | Cursor | 10 Nov 2026 | Colour theme, logo and favicon colours; filling in student details in the AI use statement. |
 | Claude Code | 20 to 23 Nov 2026 | Help running the app, checking the project against the brief, rewriting the AI use statement and adding this appendix; test levels with new unit and end-to-end tests, code comments, audit concurrency fix, admin case paging, "Verify now" audit check, load test, and report sections on test levels, CSRF and library choices, and data storage and scalability. |
-| Claude Code | 26 Nov 2026 | Comparison with the assessment scenario, encryption at rest with the cryptography library, separate audit database, tests and related report updates. |
+| Claude Code | 26 Nov 2026 | Comparison with the assessment scenario, encryption at rest with the cryptography library, separate audit database, tests and related report updates; test plan, architecture and data model diagrams, stakeholder table, project plan, deployment guide and Dockerfile. |
 
 ## D.3 Claude (claude.ai), 4 November 2026
 

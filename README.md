@@ -1,6 +1,9 @@
 # Secure Student Support Case Management System
 
 A secure web application for a university Student Support Service (module COM7033).
+
+**Author:** Taimoor Imran, Student ID 2603441
+
 Built with **Python 3, Flask and SQLite**. One small JavaScript file (`support/static/app.js`) adds live search and a show-password button; everything works without it. No external services.
 
 ## Business goal and how the system supports it
@@ -95,3 +98,4 @@ The full step-by-step guide (Linux server with waitress and Nginx, or the option
 
 - Security report: `docs/Security_Report.docx`
 - Deployment guide: `docs/DEPLOYMENT.md`
+- AI use statement: [AI_USE_STATEMENT.md](AI_USE_STATEMENT.md) (evidence in [docs/AI_EVIDENCE.md](docs/AI_EVIDENCE.md))

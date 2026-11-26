@@ -36,7 +36,15 @@ python -m pytest -m unit           # run one level only: unit, integration or e2
 
 Start again from scratch: `python seed.py --reset`
 
-More detail (Codespaces, Windows, troubleshooting): `docs/STEP_BY_STEP_GUIDE.md`.
+If something goes wrong:
+
+| Problem | Fix |
+|---------|-----|
+| `pip: command not found` | Use `python3 -m pip install -r requirements.txt` (with the venv activated) |
+| `python: command not found` | Use `python3` instead, or activate `.venv` first |
+| Port 5000 busy | Change `port=5000` to `5001` in `app.py` |
+| Cannot log in | Run `python seed.py --reset` and copy the new passwords |
+| Account locked after 5 wrong passwords | Wait 15 minutes or run `python seed.py --reset` |
 
 ## Security features (and where to find them)
 
@@ -59,16 +67,21 @@ More detail (Codespaces, Windows, troubleshooting): `docs/STEP_BY_STEP_GUIDE.md`
 app.py                  start the server
 seed.py                 demo users and sample cases (random passwords)
 requirements.txt
+Dockerfile              optional container image (see docs/DEPLOYMENT.md)
 support/                the application package
   __init__.py           app factory + configuration
-  auth.py  cases.py  views.py  audit.py  security.py  db.py  constants.py  stats.py
+  auth.py  cases.py  views.py  audit.py  security.py  crypto.py  db.py  constants.py  stats.py
   templates/            HTML pages (Jinja2, auto-escaped)
   static/               style.css, app.js, logo.svg, favicon.svg
 tests/                  pytest security + functional tests
-docs/                   report, screenshots, trust-boundary diagram, guides
+docs/                   report, screenshots, guides
+  diagrams/             architecture and data model diagrams (SVG source + PNG)
+  trust_boundaries.png  data-flow diagram with trust boundaries (source in diagrams/)
 ```
 
 ## Deployment notes (important for real use)
+
+The full step-by-step guide (Linux server with waitress and Nginx, or the optional Docker image) is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The short version:
 
 1. Serve **only over HTTPS** (reverse proxy such as Nginx/Caddy) and set the environment variable `COOKIE_SECURE=1`.
 2. Run with a production server (for example `waitress-serve --listen=127.0.0.1:8000 app:app`), not the built-in development server.
@@ -80,5 +93,5 @@ docs/                   report, screenshots, trust-boundary diagram, guides
 
 ## Further reading
 
-- Step-by-step run guide: `docs/STEP_BY_STEP_GUIDE.md`
 - Security report: `docs/Security_Report.docx`
+- Deployment guide: `docs/DEPLOYMENT.md`

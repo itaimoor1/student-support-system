@@ -1,0 +1,16 @@
+# Keep secrets, data and development files out of the image
+instance/
+*.db
+.env
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+docs/
+*.pdf
+test
+test.txt
+CLAUDE.md

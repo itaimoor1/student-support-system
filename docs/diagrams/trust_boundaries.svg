@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1570" height="860" viewBox="0 0 1570 860">
+<rect width="1570" height="860" fill="#ffffff"/>
+<rect x="30" y="70" width="315" height="680" rx="0" fill="#fbeceb" stroke="#c0392b" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="48" y="108" font-family="Noto Sans" font-size="19" font-weight="bold" fill="#c0392b" text-anchor="start">TB0  Untrusted</text>
+<text x="48" y="133" font-family="Noto Sans" font-size="19" font-weight="bold" fill="#c0392b" text-anchor="start">(users' devices)</text>
+<rect x="410" y="70" width="610" height="680" rx="0" fill="#e8f4f5" stroke="#1a8f9a" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="428" y="108" font-family="Noto Sans" font-size="19" font-weight="bold" fill="#1a8f9a" text-anchor="start">TB1  Application server (trusted code)</text>
+<rect x="1150" y="70" width="395" height="680" rx="0" fill="#e9ecf2" stroke="#1d3557" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="1168" y="108" font-family="Noto Sans" font-size="19" font-weight="bold" fill="#1d3557" text-anchor="start">TB2  Data tier</text>
+<text x="1168" y="133" font-family="Noto Sans" font-size="19" font-weight="bold" fill="#1d3557" text-anchor="start">(server-side only)</text>
+<rect x="65" y="190" width="245" height="115" rx="10" fill="#e3f1f3" stroke="#1d3557" stroke-width="2"/>
+<text x="187.5" y="241.875" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Student</text>
+<text x="187.5" y="263.625" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">(own cases only)</text>
+<rect x="65" y="375" width="245" height="115" rx="10" fill="#e3f1f3" stroke="#1d3557" stroke-width="2"/>
+<text x="187.5" y="426.875" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Support Officer</text>
+<text x="187.5" y="448.625" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">(assigned cases)</text>
+<rect x="65" y="560" width="245" height="115" rx="10" fill="#e3f1f3" stroke="#1d3557" stroke-width="2"/>
+<text x="187.5" y="601.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Administrator</text>
+<text x="187.5" y="622.75" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">(metadata, users,</text>
+<text x="187.5" y="644.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">audit)</text>
+<rect x="447" y="145" width="272" height="112" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="583.0" y="184.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Request pipeline</text>
+<text x="583.0" y="206.25" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">CSRF check · session load</text>
+<text x="583.0" y="228.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">security headers</text>
+<rect x="750" y="145" width="235" height="112" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="867.5" y="184.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Authentication</text>
+<text x="867.5" y="206.25" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">login · lock-out</text>
+<text x="867.5" y="228.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">password hash</text>
+<rect x="447" y="340" width="272" height="125" rx="10" fill="#fdf4e1" stroke="#b7791f" stroke-width="2"/>
+<text x="583.0" y="386.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Authorisation</text>
+<text x="583.0" y="407.75" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">role check +</text>
+<text x="583.0" y="429.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">object-level check</text>
+<rect x="750" y="340" width="235" height="125" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="867.5" y="386.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Case logic</text>
+<text x="867.5" y="407.75" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">validate input</text>
+<text x="867.5" y="429.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">status · notes · chat</text>
+<rect x="447" y="560" width="272" height="125" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="583.0" y="606.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Audit logger</text>
+<text x="583.0" y="627.75" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">SHA-256 hash chain</text>
+<text x="583.0" y="649.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">(every action)</text>
+<rect x="750" y="560" width="235" height="125" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="867.5" y="606.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Upload handler</text>
+<text x="867.5" y="627.75" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">allow-list · magic</text>
+<text x="867.5" y="649.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">bytes · random name</text>
+<rect x="760" y="482" width="215" height="50" rx="10" fill="#fdf4e1" stroke="#b7791f" stroke-width="2"/>
+<text x="867.5" y="511.9" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="middle">Encryption (Fernet)</text>
+<rect x="1200" y="165" width="310" height="150" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="1355.0" y="212.625" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">support.db</text>
+<text x="1355.0" y="234.375" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">users · cases · notes</text>
+<text x="1355.0" y="256.125" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">messages · evidence details</text>
+<text x="1355.0" y="277.875" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">(own words encrypted)</text>
+<rect x="1200" y="375" width="310" height="125" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="1355.0" y="421.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Evidence files</text>
+<text x="1355.0" y="442.75" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">encrypted, random names,</text>
+<text x="1355.0" y="464.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">outside the web root</text>
+<rect x="1200" y="570" width="310" height="125" rx="10" fill="#fff" stroke="#1d3557" stroke-width="2"/>
+<text x="1355.0" y="616.0" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">audit.db (separate file)</text>
+<text x="1355.0" y="637.75" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">append-only,</text>
+<text x="1355.0" y="659.5" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">hash-chained</text>
+<polyline points="310,247 447,200" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="447,200 438.8,207.3 436.0,199.2" fill="#1d3557"/>
+<polygon points="310,247 318.2,239.7 321.0,247.8" fill="#1d3557"/>
+<polyline points="310,432 447,225" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="447,225 445.0,235.8 437.8,231.1" fill="#1d3557"/>
+<polygon points="310,432 312.0,421.2 319.2,425.9" fill="#1d3557"/>
+<polyline points="310,617 447,250" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="447,250 447.5,261.0 439.4,258.0" fill="#1d3557"/>
+<polygon points="310,617 309.5,606.0 317.6,609.0" fill="#1d3557"/>
+<text x="350" y="92" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1d3557" text-anchor="start" font-style="italic">HTTPS</text>
+<polyline points="583,257 583,340" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="583,340 578.7,329.9 587.3,329.9" fill="#1d3557"/>
+<polyline points="719,200 750,200" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="750,200 739.9,204.3 739.9,195.7" fill="#1d3557"/>
+<polyline points="719,402 750,402" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="750,402 739.9,406.3 739.9,397.7" fill="#1d3557"/>
+<polyline points="583,465 583,560" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="583,560 578.7,549.9 587.3,549.9" fill="#1d3557"/>
+<polyline points="985,200 1200,230" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="1200,230 1189.4,232.8 1190.6,224.4" fill="#1d3557"/>
+<polyline points="985,402 1040,402 1040,280 1200,280" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="1200,280 1189.9,284.3 1189.9,275.7" fill="#1d3557"/>
+<text x="1097" y="312" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#1d3557" text-anchor="middle" font-style="italic">parameterised</text>
+<text x="1097" y="328" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#1d3557" text-anchor="middle" font-style="italic">SQL</text>
+<polyline points="985,640 1040,640 1040,437 1200,437" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="1200,437 1189.9,441.3 1189.9,432.7" fill="#1d3557"/>
+<text x="1097" y="470" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#1d3557" text-anchor="middle" font-style="italic">encrypt /</text>
+<text x="1097" y="486" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#1d3557" text-anchor="middle" font-style="italic">decrypt</text>
+<polyline points="867,465 867,482" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="867,482 862.7,471.9 871.3,471.9" fill="#1d3557"/>
+<polyline points="867,560 867,532" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="867,532 871.3,542.1 862.7,542.1" fill="#1d3557"/>
+<polyline points="583,685 583,722 1355,722 1355,695" fill="none" stroke="#1d3557" stroke-width="2"/>
+<polygon points="1355,695 1359.3,705.1 1350.7,705.1" fill="#1d3557"/>
+<text x="600" y="742" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#1d3557" text-anchor="start" font-style="italic">append-only write, same transaction (ATTACH)</text>
+<text x="785" y="800" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Dashed red, teal and navy rectangles are trust boundaries. Every arrow that crosses one is validated and authorised on the server.</text>
+<text x="785" y="826" font-family="Noto Sans" font-size="15" font-weight="normal" fill="#1f2933" text-anchor="middle">Encryption keys are kept outside the databases (environment variable or a protected instance file).</text>
+</svg>

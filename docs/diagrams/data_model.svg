@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1145" viewBox="0 0 1420 1145">
+<rect width="1420" height="1145" fill="#ffffff"/>
+<rect x="15" y="40" width="1390" height="770" rx="12" fill="#f7f9fc" stroke="#1d3557" stroke-width="2" stroke-dasharray="12 7"/>
+<text x="32" y="66" font-family="Noto Sans" font-size="17" font-weight="bold" fill="#1d3557" text-anchor="start">support.db  (case data)</text>
+<rect x="15" y="830" width="1390" height="295" rx="12" fill="#f6f2ea" stroke="#b7791f" stroke-width="2" stroke-dasharray="12 7"/>
+<text x="32" y="1110" font-family="Noto Sans" font-size="17" font-weight="bold" fill="#b7791f" text-anchor="start">audit.db  (separate file, attached to each connection)</text>
+<rect x="40" y="110" width="340" height="359" rx="8" fill="#ffffff" stroke="#1d3557" stroke-width="2"/>
+<path d="M40,144 L40,118 Q40,110 48,110 L372,110 Q380,110 380,118 L380,144 Z" fill="#1d3557"/>
+<text x="210.0" y="133" font-family="Noto Sans" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">users</text>
+<text x="52" y="162" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">id</text>
+<text x="316" y="162" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="324" y="148" width="46" height="18" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1"/>
+<text x="347" y="162" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PK</text>
+<text x="52" y="183" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">username</text>
+<text x="316" y="183" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT UNIQUE</text>
+<text x="52" y="204" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">full_name</text>
+<text x="316" y="204" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="52" y="225" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">email</text>
+<text x="316" y="225" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="52" y="246" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">password_hash</text>
+<text x="316" y="246" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT (scrypt)</text>
+<text x="52" y="267" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">role</text>
+<text x="316" y="267" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT CHECK</text>
+<text x="52" y="288" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">student_id</text>
+<text x="316" y="288" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT UNIQUE</text>
+<text x="52" y="309" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">course</text>
+<text x="316" y="309" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="52" y="330" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">is_active</text>
+<text x="316" y="330" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="52" y="351" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">must_change_password</text>
+<text x="316" y="351" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="52" y="372" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">session_version</text>
+<text x="316" y="372" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="52" y="393" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">failed_attempts</text>
+<text x="316" y="393" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="52" y="414" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">locked_until</text>
+<text x="316" y="414" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="52" y="435" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">created_at</text>
+<text x="316" y="435" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="52" y="456" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">last_login_at</text>
+<text x="316" y="456" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<rect x="1040" y="250" width="340" height="254" rx="8" fill="#ffffff" stroke="#1d3557" stroke-width="2"/>
+<path d="M1040,284 L1040,258 Q1040,250 1048,250 L1372,250 Q1380,250 1380,258 L1380,284 Z" fill="#1d3557"/>
+<text x="1210.0" y="273" font-family="Noto Sans" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">cases</text>
+<text x="1052" y="302" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">id</text>
+<text x="1316" y="302" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="1324" y="288" width="46" height="18" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1"/>
+<text x="1347" y="302" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PK</text>
+<text x="1052" y="323" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">student_user_id</text>
+<text x="1316" y="323" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="1324" y="309" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="1347" y="323" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="1052" y="344" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">category</text>
+<text x="1316" y="344" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT CHECK</text>
+<text x="1052" y="365" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">subject</text>
+<text x="1316" y="365" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="1052" y="386" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">description</text>
+<text x="1316" y="386" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<rect x="1324" y="372" width="46" height="18" rx="4" fill="#b7791f" stroke="#b7791f" stroke-width="1"/>
+<text x="1347" y="386" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">ENC</text>
+<text x="1052" y="407" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">status</text>
+<text x="1316" y="407" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT CHECK</text>
+<text x="1052" y="428" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">assigned_officer_id</text>
+<text x="1316" y="428" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="1324" y="414" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="1347" y="428" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="1052" y="449" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">is_archived</text>
+<text x="1316" y="449" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="1052" y="470" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">submitted_at</text>
+<text x="1316" y="470" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="1052" y="491" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">updated_at</text>
+<text x="1316" y="491" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<rect x="540" y="75" width="330" height="149" rx="8" fill="#ffffff" stroke="#1d3557" stroke-width="2"/>
+<path d="M540,109 L540,83 Q540,75 548,75 L862,75 Q870,75 870,83 L870,109 Z" fill="#1d3557"/>
+<text x="705.0" y="98" font-family="Noto Sans" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">messages</text>
+<text x="552" y="127" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">id</text>
+<text x="806" y="127" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="113" width="46" height="18" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1"/>
+<text x="837" y="127" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PK</text>
+<text x="552" y="148" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">case_id</text>
+<text x="806" y="148" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="134" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="837" y="148" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="552" y="169" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">sender_id</text>
+<text x="806" y="169" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="155" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="837" y="169" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="552" y="190" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">body</text>
+<text x="806" y="190" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<rect x="814" y="176" width="46" height="18" rx="4" fill="#b7791f" stroke="#b7791f" stroke-width="1"/>
+<text x="837" y="190" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">ENC</text>
+<text x="552" y="211" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">created_at</text>
+<text x="806" y="211" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<rect x="540" y="290" width="330" height="149" rx="8" fill="#ffffff" stroke="#1d3557" stroke-width="2"/>
+<path d="M540,324 L540,298 Q540,290 548,290 L862,290 Q870,290 870,298 L870,324 Z" fill="#1d3557"/>
+<text x="705.0" y="313" font-family="Noto Sans" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">staff_notes</text>
+<text x="552" y="342" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">id</text>
+<text x="806" y="342" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="328" width="46" height="18" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1"/>
+<text x="837" y="342" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PK</text>
+<text x="552" y="363" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">case_id</text>
+<text x="806" y="363" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="349" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="837" y="363" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="552" y="384" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">officer_id</text>
+<text x="806" y="384" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="370" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="837" y="384" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="552" y="405" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">note</text>
+<text x="806" y="405" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<rect x="814" y="391" width="46" height="18" rx="4" fill="#b7791f" stroke="#b7791f" stroke-width="1"/>
+<text x="837" y="405" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">ENC</text>
+<text x="552" y="426" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">created_at</text>
+<text x="806" y="426" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<rect x="540" y="505" width="330" height="233" rx="8" fill="#ffffff" stroke="#1d3557" stroke-width="2"/>
+<path d="M540,539 L540,513 Q540,505 548,505 L862,505 Q870,505 870,513 L870,539 Z" fill="#1d3557"/>
+<text x="705.0" y="528" font-family="Noto Sans" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">evidence</text>
+<text x="552" y="557" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">id</text>
+<text x="806" y="557" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="543" width="46" height="18" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1"/>
+<text x="837" y="557" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PK</text>
+<text x="552" y="578" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">case_id</text>
+<text x="806" y="578" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="564" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="837" y="578" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="552" y="599" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">uploader_id</text>
+<text x="806" y="599" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="585" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="837" y="599" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="552" y="620" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">original_name</text>
+<text x="806" y="620" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="641" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">stored_name</text>
+<text x="806" y="641" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT UNIQUE</text>
+<text x="552" y="662" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">mime_type</text>
+<text x="806" y="662" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="683" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">size_bytes</text>
+<text x="806" y="683" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="552" y="704" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">sha256</text>
+<text x="806" y="704" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="725" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">uploaded_at</text>
+<text x="806" y="725" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="705" y="766" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#b7791f" text-anchor="middle" font-style="italic">the file itself is stored encrypted in instance/uploads/</text>
+<rect x="540" y="850" width="330" height="275" rx="8" fill="#ffffff" stroke="#1d3557" stroke-width="2"/>
+<path d="M540,884 L540,858 Q540,850 548,850 L862,850 Q870,850 870,858 L870,884 Z" fill="#b7791f"/>
+<text x="705.0" y="873" font-family="Noto Sans" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">audit_log</text>
+<text x="552" y="902" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">id</text>
+<text x="806" y="902" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<rect x="814" y="888" width="46" height="18" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1"/>
+<text x="837" y="902" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PK</text>
+<text x="552" y="923" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">ts</text>
+<text x="806" y="923" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="944" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">actor_id</text>
+<text x="806" y="944" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="552" y="965" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">actor_username</text>
+<text x="806" y="965" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="986" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">action</text>
+<text x="806" y="986" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="1007" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">target_type</text>
+<text x="806" y="1007" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="1028" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">target_id</text>
+<text x="806" y="1028" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">INTEGER</text>
+<text x="552" y="1049" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">details</text>
+<text x="806" y="1049" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="1070" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">ip_address</text>
+<text x="806" y="1070" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="1091" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">prev_hash</text>
+<text x="806" y="1091" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<text x="552" y="1112" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">entry_hash</text>
+<text x="806" y="1112" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="end">TEXT</text>
+<polyline points="300,110 300,70 1150,70 1150,250" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="308" y="98" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">1</text>
+<text x="1158" y="240" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">0..*</text>
+<text x="705" y="63" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#1d3557" text-anchor="middle" font-style="italic">submits (cases.student_user_id)</text>
+<polyline points="210,509 210,790 1250,790 1250,544" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="218" y="530" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">0..1</text>
+<text x="1258" y="566" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">0..*</text>
+<text x="1080" y="782" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#1d3557" text-anchor="middle" font-style="italic">handles (cases.assigned_officer_id)</text>
+<polyline points="380,152 540,152" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="388" y="145" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">1</text>
+<text x="532" y="145" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="end">0..*</text>
+<text x="460" y="170" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#555b66" text-anchor="middle" font-style="italic">sender_id</text>
+<polyline points="380,367 540,367" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="388" y="360" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">1</text>
+<text x="532" y="360" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="end">0..*</text>
+<text x="460" y="385" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#555b66" text-anchor="middle" font-style="italic">officer_id</text>
+<polyline points="380,470 450,470 450,600 540,600" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="388" y="463" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">1</text>
+<text x="532" y="593" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="end">0..*</text>
+<text x="495" y="618" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#555b66" text-anchor="middle" font-style="italic">uploader_id</text>
+<polyline points="1040,275 960,275 960,152 870,152" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="1032" y="268" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="end">1</text>
+<text x="878" y="145" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">0..*</text>
+<text x="915" y="170" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#555b66" text-anchor="middle" font-style="italic">case_id</text>
+<polyline points="1040,367 870,367" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="1032" y="360" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="end">1</text>
+<text x="878" y="360" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">0..*</text>
+<text x="955" y="385" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#555b66" text-anchor="middle" font-style="italic">case_id</text>
+<polyline points="1040,520 960,520 960,600 870,600" fill="none" stroke="#1d3557" stroke-width="2"/>
+<text x="1032" y="513" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="end">1</text>
+<text x="878" y="593" font-family="Noto Sans" font-size="14" font-weight="bold" fill="#1d3557" text-anchor="start">0..*</text>
+<text x="915" y="618" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#555b66" text-anchor="middle" font-style="italic">case_id</text>
+<polyline points="110,509 110,965 540,965" fill="none" stroke="#b7791f" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="325" y="957" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#b7791f" text-anchor="middle" font-style="italic">actor_id (logical link, no foreign key)</text>
+<polyline points="1350,544 1350,965 870,965" fill="none" stroke="#b7791f" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1105" y="957" font-family="Noto Sans" font-size="12" font-weight="normal" fill="#b7791f" text-anchor="middle" font-style="italic">target_id when target_type = 'case'</text>
+<rect x="950" y="996" width="46" height="18" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1"/>
+<text x="973" y="1010" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PK</text>
+<text x="1008" y="1010" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">primary key</text>
+<rect x="950" y="1022" width="46" height="18" rx="4" fill="#1a8f9a" stroke="#1a8f9a" stroke-width="1"/>
+<text x="973" y="1036" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">FK</text>
+<text x="1008" y="1036" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">foreign key (enforced)</text>
+<rect x="950" y="1048" width="46" height="18" rx="4" fill="#b7791f" stroke="#b7791f" stroke-width="1"/>
+<text x="973" y="1062" font-family="Noto Sans" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">ENC</text>
+<text x="1008" y="1062" font-family="Noto Sans" font-size="14" font-weight="normal" fill="#1f2933" text-anchor="start">encrypted with Fernet</text>
+<text x="950" y="1090" font-family="Noto Sans" font-size="13" font-weight="normal" fill="#555b66" text-anchor="start">1 and 0..* are UML multiplicities; dashed = logical link</text>
+<text x="710" y="27" font-family="Noto Sans" font-size="20" font-weight="bold" fill="#1d3557" text-anchor="middle">Data model: UML class diagram of the two SQLite databases</text>
+</svg>

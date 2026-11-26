@@ -20,7 +20,7 @@ Use a virtual environment so project packages stay separate from the rest of you
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt    # installs Flask (+ pytest)
+pip install -r requirements.txt    # installs Flask, cryptography (+ pytest)
 python seed.py                     # creates demo users - PASSWORDS ARE PRINTED ONCE, copy them
 python app.py                      # open http://127.0.0.1:5000
 ```
@@ -30,7 +30,7 @@ If `python3` is not available, try `python` instead (Windows often uses `py -m v
 Run the tests (with the venv still activated):
 
 ```bash
-python -m pytest -v                # 110 tests, all should pass
+python -m pytest -v                # 120 tests, all should pass
 python -m pytest -m unit           # run one level only: unit, integration or e2e
 ```
 
@@ -45,11 +45,12 @@ More detail (Codespaces, Windows, troubleshooting): `docs/STEP_BY_STEP_GUIDE.md`
 | Password hashing (scrypt), lock-out, session handling, role decorators | `support/auth.py` |
 | CSRF protection, security headers, input validation, password policy, upload content checks | `support/security.py` |
 | Object-level access control (own case / assigned case / admin metadata only, subject hidden from admins), uploads, notes | `support/cases.py` |
+| Encryption at rest (descriptions, notes, messages, evidence files) with the `cryptography` library | `support/crypto.py` |
 | Hash-chained, tamper-evident audit log | `support/audit.py` |
-| Parameterised SQL + CHECK constraints | `support/db.py` |
+| Parameterised SQL + CHECK constraints; audit log in a separate database file | `support/db.py` |
 | Dashboards, user management, audit page | `support/views.py` |
 | Admin overview charts | `support/stats.py` |
-| 110 automated tests (22 unit, 86 integration, 2 end-to-end) | `tests/` |
+| 120 automated tests (25 unit, 93 integration, 2 end-to-end) | `tests/` |
 | Full report (requirements, STRIDE, ethics, risk) | `docs/Security_Report.docx` |
 
 ## Project layout
@@ -72,8 +73,10 @@ docs/                   report, screenshots, trust-boundary diagram, guides
 1. Serve **only over HTTPS** (reverse proxy such as Nginx/Caddy) and set the environment variable `COOKIE_SECURE=1`.
 2. Run with a production server (for example `waitress-serve --listen=127.0.0.1:8000 app:app`), not the built-in development server.
 3. Set `SECRET_KEY` as an environment variable, or let the app create `instance/secret_key` (never commit it).
-4. Use full-disk encryption and encrypted backups for the `instance/` folder (database and evidence files).
-5. Periodically copy the newest audit-log hash to another system.
+4. Set `DATA_ENCRYPTION_KEY` as an environment variable (ideally from a secrets manager) so the encryption key is **not** stored on the same disk as the data. Without it, the app creates `instance/data_key` for local use. **Back up the key separately: if it is lost, encrypted case text and evidence cannot be recovered.** To rotate, put the new key first: `DATA_ENCRYPTION_KEY=new,old` (new data uses the new key, old data stays readable; re-encrypting old rows is not automated yet).
+5. The case data (`instance/support.db`) and the audit trail (`instance/audit.db`) are separate files: back up both, and keep the audit file for its own retention period.
+6. Use full-disk encryption and encrypted backups for the `instance/` folder as an extra layer.
+7. Periodically copy the newest audit-log hash to another system.
 
 ## Further reading
 

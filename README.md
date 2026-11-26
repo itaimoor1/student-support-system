@@ -59,16 +59,21 @@ More detail (Codespaces, Windows, troubleshooting): `docs/STEP_BY_STEP_GUIDE.md`
 app.py                  start the server
 seed.py                 demo users and sample cases (random passwords)
 requirements.txt
+Dockerfile              optional container image (see docs/DEPLOYMENT.md)
 support/                the application package
   __init__.py           app factory + configuration
-  auth.py  cases.py  views.py  audit.py  security.py  db.py  constants.py  stats.py
+  auth.py  cases.py  views.py  audit.py  security.py  crypto.py  db.py  constants.py  stats.py
   templates/            HTML pages (Jinja2, auto-escaped)
   static/               style.css, app.js, logo.svg, favicon.svg
 tests/                  pytest security + functional tests
-docs/                   report, screenshots, trust-boundary diagram, guides
+docs/                   report, screenshots, guides
+  diagrams/             architecture and data model diagrams (SVG source + PNG)
+  trust_boundaries.png  data-flow diagram with trust boundaries (source in diagrams/)
 ```
 
 ## Deployment notes (important for real use)
+
+The full step-by-step guide (Linux server with waitress and Nginx, or the optional Docker image) is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The short version:
 
 1. Serve **only over HTTPS** (reverse proxy such as Nginx/Caddy) and set the environment variable `COOKIE_SECURE=1`.
 2. Run with a production server (for example `waitress-serve --listen=127.0.0.1:8000 app:app`), not the built-in development server.
@@ -82,3 +87,4 @@ docs/                   report, screenshots, trust-boundary diagram, guides
 
 - Step-by-step run guide: `docs/STEP_BY_STEP_GUIDE.md`
 - Security report: `docs/Security_Report.docx`
+- Deployment guide: `docs/DEPLOYMENT.md`

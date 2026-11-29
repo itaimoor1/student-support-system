@@ -18,17 +18,51 @@ The Student Support Service currently handles sensitive requests (wellbeing, fin
 
 ## Quick start
 
-Use a virtual environment so project packages stay separate from the rest of your system.
+### Step 1: Install Python (skip if you already have it)
+
+You need **Python 3.12 or newer**. To check, open a terminal (Command Prompt or PowerShell on Windows) and run `python --version` on Windows or `python3 --version` on Linux.
+
+- **Windows:** download the installer from [python.org/downloads](https://www.python.org/downloads/). On the first screen of the installer, tick **"Add python.exe to PATH"**, then click **Install Now**. Close and reopen your terminal afterwards.
+- **Ubuntu / Linux:** Python 3 is usually already installed. Install the extra packages for virtual environments and pip with:
+
+  ```bash
+  sudo apt update
+  sudo apt install python3 python3-venv python3-pip
+  ```
+
+### Step 2: Set up and run the app
+
+Use a virtual environment so project packages stay separate from the rest of your system. Run these commands from inside the project folder.
+
+**Windows (Command Prompt or PowerShell):**
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python seed.py
+python app.py
+```
+
+**Ubuntu / Linux:**
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt    # installs Flask, cryptography (+ pytest)
-python seed.py                     # creates demo users - PASSWORDS ARE PRINTED ONCE, copy them
-python app.py                      # open http://127.0.0.1:5000
+source .venv/bin/activate
+pip install -r requirements.txt
+python seed.py
+python app.py
 ```
 
-If `python3` is not available, try `python` instead (Windows often uses `py -m venv .venv`).
+What each step does:
+
+1. Creates a virtual environment in a folder called `.venv`.
+2. Activates it. You will see `(.venv)` at the start of your terminal line. Once it is active, `python` works on both Windows and Linux.
+3. Installs Flask and cryptography (plus pytest for the tests).
+4. Creates the demo users. **The passwords are printed only once, so copy them.**
+5. Starts the server. Open http://127.0.0.1:5000 in your browser.
+
+On Windows, if `python` is not recognised, try `py` instead (for example `py -m venv .venv`). If PowerShell blocks the activate step, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Command Prompt.
 
 Run the tests (with the venv still activated):
 
@@ -44,7 +78,7 @@ If something goes wrong:
 | Problem | Fix |
 |---------|-----|
 | `pip: command not found` | Use `python3 -m pip install -r requirements.txt` (with the venv activated) |
-| `python: command not found` | Use `python3` instead, or activate `.venv` first |
+| `python: command not found` | On Linux use `python3`; on Windows try `py`, or reinstall Python with "Add python.exe to PATH" ticked |
 | Port 5000 busy | Change `port=5000` to `5001` in `app.py` |
 | Cannot log in | Run `python seed.py --reset` and copy the new passwords |
 | Account locked after 5 wrong passwords | Wait 15 minutes or run `python seed.py --reset` |
